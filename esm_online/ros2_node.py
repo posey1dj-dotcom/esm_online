@@ -4,8 +4,10 @@
 
 Inputs (topic names and message fields in the config):
   - ZED left colour + registered depth + camera_info; D405 colour + depth aligned to colour + camera_info;
-  - robot state: EE pose (O_T_EE) and external force (O_F_ext_hat_K) -- franka_ros2 FrankaRobotState by default;
-  - gripper joint states (finger positions);
+  - robot state: EE pose (O_T_EE) and external force (O_F_ext_hat_K) -- franka_ros2 FrankaRobotState by default; or, when the robot is
+    driven by the libfranka joint bridge (FCI taken, franka_ros2 cannot run), the JSON state the executor relays on /esm/robot_state
+    (std_msgs/String, see executor/franka_cost_layers/real_write.py): {"T_ee": 16 floats column-major, "F_ext": O_F_ext_hat_K, "width": m};
+  - gripper joint states (finger positions), or the width inside the relayed robot state (gripper.source: robot_state);
   - /esm/phase   std_msgs/String  "approach" | "grasp" | "lift" | "tilt" | "write" | "retreat"  (from your executor)
   - /esm/spec    std_msgs/String  JSON motion spec as in the sim traces: {"phase", "spec": {...}, "frames_world": {...}}
   - /esm/episode std_msgs/String  JSON {"cmd": "start", "name": ..., "path_mm": [[[x, y], ...], ...], "surface_z": ...} / {"cmd": "stop"}
@@ -43,8 +45,11 @@ def _msg_type(path):
 
 
 def _field(msg, dotted):
+    """Dotted field of a ROS message; a std_msgs/String carrying JSON (the executor's relayed robot state) is read as a dict."""
+    if isinstance(getattr(msg, "data", None), str):
+        msg = json.loads(msg.data)
     for k in dotted.split("."):
-        msg = getattr(msg, k)
+        msg = msg[k] if isinstance(msg, dict) else getattr(msg, k)
     return msg
 
 
@@ -97,7 +102,9 @@ class EsmNode(Node):
             self.create_subscription(CameraInfo, tp[key], lambda m, k=key: self._store(k, m), qos_profile_sensor_data)
         rs = cfg["robot_state"]
         self.create_subscription(_msg_type(rs["type"]), tp["robot_state"], lambda m: self._store("robot", m), qos_profile_sensor_data)
-        self.create_subscription(JointState, tp["gripper"], lambda m: self._store("gripper", m), qos_profile_sensor_data)
+        self.grip_from_state = cfg.get("gripper", {}).get("source", "joint_states") == "robot_state"
+        if not self.grip_from_state:
+            self.create_subscription(JointState, tp["gripper"], lambda m: self._store("gripper", m), qos_profile_sensor_data)
         self.create_subscription(String, tp.get("phase", "/esm/phase"), self._on_phase, 10)
         self.create_subscription(String, tp.get("spec", "/esm/spec"), self._on_spec, 10)
         self.create_subscription(String, tp.get("episode", "/esm/episode"), self._on_episode, 10)
@@ -119,7 +126,9 @@ class EsmNode(Node):
         if not self.active:
             return
         s = json.loads(m.data); s.setdefault("t", self._now()); s.setdefault("phase", self.phase)
-        self.mon.add_spec(s); self.log.write({"type": "spec", **s})
+        if self.mon is not None:                 # record-only runs (no frozen file, used to collect normal episodes) have no monitor
+            self.mon.add_spec(s)
+        self.log.write({"type": "spec", **s})
 
     def _on_episode(self, m):
         d = json.loads(m.data)
@@ -170,7 +179,7 @@ class EsmNode(Node):
     def _tick(self):
         if not self.active:
             return
-        need = ("zed_rgb", "zed_depth", "d405_rgb", "d405_depth", "robot", "gripper")
+        need = ("zed_rgb", "zed_depth", "d405_rgb", "d405_depth", "robot") + (() if self.grip_from_state else ("gripper",))
         now = time.monotonic()
         stale = [k for k in need if k not in self.latest or now - self.latest[k][1] > float(self.cfg.get("max_age_s", 0.2))]
         if stale or self.phase is None:
@@ -186,8 +195,11 @@ class EsmNode(Node):
         rs = cfg["robot_state"]
         R_ee, p_ee = _pose_from(_field(self.latest["robot"][0], rs["ee_pose_field"]))
         F = _force_from(_field(self.latest["robot"][0], rs["force_field"]))
-        g = self.latest["gripper"][0]
-        width = float(sum(p for n, p in zip(g.name, g.position) if any(s in n for s in cfg["gripper"]["finger_joint_substrings"])))
+        if self.grip_from_state:
+            width = float(_field(self.latest["robot"][0], cfg["gripper"].get("width_field", "width")))
+        else:
+            g = self.latest["gripper"][0]
+            width = float(sum(p for n, p in zip(g.name, g.position) if any(s in n for s in cfg["gripper"]["finger_joint_substrings"])))
         tcp_off = np.asarray(cfg.get("tcp_in_ee_m", [0, 0, 0]), float)
         p_tcp = p_ee + R_ee @ tcp_off
         t1 = time.perf_counter()

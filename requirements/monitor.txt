@@ -1,0 +1,5 @@
+# 监控节点(esm_online/ros2_node.py)的 Python 依赖。ROS2 本身(rclpy、cv_bridge、sensor_msgs、std_msgs)用 apt 装,不在这里。
+# opencv-contrib 要 >= 4.8(新版 aruco 接口);apt 自带的 4.5 不够,用 pip 装到同一个 Python 里。
+numpy>=1.24
+PyYAML>=6.0
+opencv-contrib-python>=4.8

@@ -25,9 +25,17 @@ robot_state:                 # franka_ros2: FrankaRobotState with o_t_ee (PoseSt
   type: franka_msgs/msg/FrankaRobotState
   ee_pose_field: o_t_ee
   force_field: o_f_ext_hat_k
+# When the arm is driven by executor/franka_cost_layers/real_write.py (libfranka joint bridge; franka_ros2 cannot connect at the
+# same time), use the state the executor relays instead, and take the gripper width from it too:
+#   topics: {robot_state: /esm/robot_state}
+#   robot_state: {type: std_msgs/msg/String, ee_pose_field: T_ee, force_field: F_ext}
+#   gripper: {source: robot_state, width_field: width}
+# T_ee is the planner's TCP (flange + 0.1034 m, rotated -45 deg about z = Franka's default O_T_EE with the Franka Hand), so keep
+# tcp_in_ee_m at 0 and calibrate T_ee_d405 against the same pose.
 tcp_in_ee_m: [0.0, 0.0, 0.0] # TCP used by the planner's specs, in the EE frame of O_T_EE (0 if the EE frame is already that TCP)
 
 gripper:
+  source: joint_states       # joint_states (topics.gripper) | robot_state (width inside the relayed robot state)
   finger_joint_substrings: [finger_joint]
 
 extrinsics: /home/USER/esm_calib/extrinsics.yaml   # written by tools/solve_calib.py: T_base_zed, T_ee_d405 (4x4, OpenCV optical frames)

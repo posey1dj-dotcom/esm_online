@@ -24,13 +24,36 @@
 | `data/sim_normals/online_logs/` | 上面 s0–s4 正常局经 R44 感知后转成的在线日志格式（`*.jsonl`），可直接给 `tools/calibrate_monitor.py --logs` 和 `tools/replay_log.py` 用 |
 
 注意：
-- `cost_layers/real.py` 依赖的关节位置桥接程序 `franka_joint_bridge`（C++，GELLO 遥操作用的那个）不在这个仓库里，服务器上也没找到，需要从机器人那台电脑上拿。
-- 真机版执行器量不到接触力，带 `tcp_force` 项的规格会被拒绝。
+- `cost_layers/real.py` 依赖的关节位置桥接程序 `franka_joint_bridge`（C++，GELLO 遥操作用的那个）不在这个仓库里，服务器上也没找到，需要从机器人那台电脑上拿。要用接触力（`--probe` / `--touch`、监控的笔尖接触判断）必须是状态包带 `O_F_ext_hat_K` 的新版本（`franka_joint_bridge_rt`，包头 0x53544133）；旧版桥接没有力，`real.py` 会拒绝带 `tcp_force` 项的规格。
 - LLM 相关脚本只读环境变量或 `~/.config/...` 里的密钥，仓库里没有任何密钥。
 
 ## 依赖
 
-ROS2（Humble 或更新）、`cv_bridge`、ZED ROS2 wrapper、`realsense2_camera`、franka_ros2；Python：`numpy`、`pyyaml`、`opencv-contrib-python>=4.8`（需要新版 aruco 接口；apt 自带的 4.5 不够）。
+`requirements/` 里有三份：
+- `executor.txt`：执行器真机运行的最少依赖（Python 3.10，torch 2.11、mujoco 3.14、numpy 2.2.6，和作者环境一致）。torch 按机器选 CUDA / CPU 版，见文件里的说明。
+- `executor-freeze-py310.txt`：服务器上作者环境的完整冻结列表，出现版本问题时对照。
+- `monitor.txt`：监控节点的 Python 依赖。ROS2（Humble 或更新）、`cv_bridge`、ZED ROS2 wrapper、`realsense2_camera` 用 apt 装；`opencv-contrib-python>=4.8`（需要新版 aruco 接口；apt 自带的 4.5 不够）。franka_ros2 只在标定外参、或者不用 `real_write.py` 驱动手臂时才需要。
+
+每局监控日志（`*.jsonl` 的第一行）和 `real_write.py` 的 `run_real.json` 都记了当时代码的 git commit（`code_version`，有未提交改动时带 `+dirty`），出问题时能对上是哪一版代码。
+
+## 真机写字：`executor/franka_cost_layers/real_write.py`
+
+和 `sim_write.py` 同一套流程（手写规格 oracle：张爪到笔上方 → 下到抓取高度 → 合爪 → 抬起 → 倾斜到书写姿态 → [碰纸] → 沿路径写 → 抬起离开），控制换成 `RealLoop`（MPPI 50 Hz → UDP → `franka_joint_bridge` → FR3），同时把 episode 开始/结束、阶段、每份规格、机器人状态发给监控节点。
+
+```bash
+cd executor/franka_cost_layers
+cp real_write.example.yaml real_write.yaml        # 逐项量准「要量」的几项:桌面、纸、笔的位置,笔尖离笔中点的距离
+# 空跑(假桥接,不连机器人,不需要 ROS):
+python real_write.py --config real_write.yaml --fake --esm jsonl -- --text 十 --probe --soft-k 0 --k-nib 4000
+# 真机(先在机器人那边起 franka_joint_bridge;监控节点同时开着):
+python real_write.py --config real_write.yaml -- --text 十 --probe --soft-k 0 --k-nib 4000
+```
+
+- `--` 后面原样交给 `sim_write.py`（字、字高、笔压、写字速度等）。真机上建议 `--probe --soft-k 0 --k-nib 4000`：`--soft-k` 是仿真力矩执行器的软轴，真机是关节位置控制，用不上；不开 `--probe` 时落笔深度按仿真的软笔尖算（约 7 mm），真机硬接触下会压出十几牛、触发接触保护（假桥接上复现过）。
+- 开跑前打印几何和安全设置，按回车才开始跟随；规格里的限速和规划器的 TCP 速度上限都压到 `safety.max_speed_mps`（默认 0.10 m/s）。结束（正常、故障、Ctrl-C）时让桥接原地保持，写 `results/real/<时间>_<字>/run_real.json`（阶段时间、规划超时、接触保护、代码版本）。
+- 机器人状态由执行器转发到 `/esm/robot_state`（手臂由桥接控制时 FCI 被占用，franka_ros2 连不上）；监控节点按 `config.example.yaml` 里 `robot_state` 下面那段注释改成读它，夹爪开度也从它取。
+- 验证到什么程度：只在假桥接（`tools/fake_joint_bridge.py`，带假想纸面的接触力）上跑通过整套流程：六个阶段齐全、两笔都探到纸、落笔平均 1.99 N（目标 2 N）、没有触发保护；把发出的消息喂给监控节点（ROS 用桩代替）也跑通了一整局。那次空跑在 2 核 CPU 上，MPPI 采样减到 256 仍然每拍约 33 ms，跟不上 50 Hz，路径有 19% 没走到 4 mm 以内 —— 真机上规划要放在 GPU 上（看 `run_real.json` 的 `overruns`）。**没有在真机上跑过。**
+- 抓笔：桥接的夹爪是二值的、读不到夹持力，这里按「发了合爪、开度停在 `gripper.held_width_range` 里 0.3 s 不变」判夹住。桥接的夹爪线程会打断 1 kHz 通信的机器上，改用独立夹爪程序（`bridge.external_gripper`）。
 
 ## 上真机的步骤
 
@@ -47,8 +70,9 @@ ROS2（Humble 或更新）、`cv_bridge`、ZED ROS2 wrapper、`realsense2_camera
    - `python tools/solve_calib.py --samples s_d405.npz --out extrinsics.yaml`，ZED 同理。看输出的一致性（位置散布、角度）是否在 1 mm / 0.1° 左右。
 4. **力的方向和接触阈值**：拿笔悬空时看 `/esm/status` 里的 `fz`，再把笔压在纸上，看 fz 往哪个方向变、变多少；`contact.sign` 填 +1（压纸时变大）或 −1，`enter_N` 取压纸变化量的一半左右。
 5. **色带颜色**：先跑一局只记录（`monitor.frozen` 留空，`save_images_every: 5`），从保存的 D405 图里量出两段色带的位置，`python tools/tune_hsv.py xxx_d405.jpg --green x y w h --magenta x y w h`，把输出填进配置。
-6. **执行器对接**：在你的写字执行器里用 `executor_bridge.EsmPublisher` 发布开始/结束（带要写的笔画 `path_mm`，纸面坐标，和仿真的 target_mm 一样）、每次阶段切换（approach / grasp / lift / tilt / write / retreat）、每个新的规格窗口（与仿真 trace 里的 specs 同格式，含 `frames_world` 里的 `surface:paper`）。
-7. **校准监控阈值**：同一个字写 8–12 局正常的（至少 4 局），只记录；然后
+6. **执行器对接**：用 `real_write.py` 写字时已经接好（见上一节）。用别的执行器时，用 `executor_bridge.EsmPublisher` 发布开始/结束（带要写的笔画 `path_mm`，纸面坐标，和仿真的 target_mm 一样）、每次阶段切换（approach / grasp / lift / tilt / write / retreat）、每个新的规格窗口（与仿真 trace 里的 specs 同格式，含 `frames_world` 里的 `surface:paper`）。
+   外参标定（第 3 步）如果用 franka_ros2 的 `O_T_EE` 采样，而写字时用的是执行器转发的 `T_ee`，两者要是同一个坐标系：`T_ee` 是规划器的 TCP（法兰 + 0.1034 m、绕 z 转 −45°），等于 Desk 里 Franka Hand 默认的末端设置；改过 Desk 的末端设置就要重新对一下。
+7. **校准监控阈值**：同一个字写 8–12 局正常的（至少 4 局），只记录（`monitor.frozen` 留空）；仓库里 `data/sim_normals/` 的仿真正常局只能用来检查流程，阈值要用真机正常局；然后
    `python tools/calibrate_monitor.py --rules <R39 rules/write_十_frozen.json> --logs logs/*.jsonl --out frozen_write_十.json`
    规则是按字生成的（现有 人、十、土、工 四个字）；写别的字要先用生成流程为它生成规则。
 8. **在线监控**：`monitor.frozen` 填上一步的文件，运行节点：

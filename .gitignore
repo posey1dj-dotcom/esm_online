@@ -7,3 +7,7 @@ replay_/logs/
 rosbag*/
 config.yaml
 extrinsics*.yaml
+
+# real_write.py 的本机配置和每次运行的结果
+executor/franka_cost_layers/real_write.yaml
+executor/franka_cost_layers/results/real/

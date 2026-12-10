@@ -1,0 +1,65 @@
+# real_write.py 的配置(复制成 real_write.yaml 再改)。单位:米、牛、秒;位置都在机器人基座系。
+# 标了「要量」的几项决定手往哪里去,第一次上真机前逐项量准(用 TCP 去碰 / 用卷尺),量错了会抓空或者压到桌面。
+
+bridge:                        # franka_joint_bridge(libfranka 关节位置桥接,C++,不在这个仓库里)
+  host: 127.0.0.1              # 桥接所在机器;跨机时写它的 IP,并让桥接用 --state-host 把状态包发回本机
+  cmd_port: 5005
+  state_port: 5006
+  bind_host: null              # null = 按 host 自动(本机 127.0.0.1,跨机 0.0.0.0)
+  external_gripper: null       # 桥接里的夹爪线程会打断 1 kHz 通信时,改用独立的夹爪程序:
+                               #   {ip: <机器人 IP>, bin_dir: <fr3_gripper_open / fr3_gripper_grasp 所在目录>, grasp_width: 0.016, epsilon: 0.01, speed: 0.04}
+
+scene:
+  table_z: -0.0044             # 要量:桌面高度(cost_layers/live.py 里记的真机桌面是 -4.4 mm)
+  paper:
+    center_xy: [0.52, -0.06]   # 要量:纸的中心
+    surface_z: -0.0024         # 要量:纸面高度(桌面 + 纸厚)
+    yaw_deg: 0.0               # 纸绕竖直轴的转角;0 = 字的右方朝基座 -y、字的上方朝基座 +x(和仿真一样)
+    half_updown_m: 0.085       # 纸的半边长:字的上下方向
+    half_leftright_m: 0.115    #             字的左右方向
+  pen:
+    start_xy: [0.45, 0.14]     # 要量:笔平放在桌上时笔的中点
+    yaw_deg: 0.0               # 笔的朝向;0 = 笔尖朝基座 +x
+    radius: 0.008              # 笔杆半径(含色带)
+    nib_x: 0.065               # 要量:笔尖离笔的中点(沿笔杆)。和监控配置里的 pen.nib_x_m 是同一个量,两边要一致
+    grasp_up: 0.004            # 抓取点比笔杆轴线高多少(指尖比 TCP 长,不抬高会顶到桌面)
+
+gripper:
+  held_width_range: [0.006, 0.075]   # 发了合爪、开度停在这个范围里 0.3 s 不变 = 夹住了(合到底 = 没夹到)
+  grip_force: 40.0             # 名义夹持力(桥接夹爪的力在桥接启动时给定;这里只用来让流程认出「夹住了」)
+
+force:                         # 第 3 层:用 O_F_ext_hat_K。要新版桥接(状态包 0x53544133,带外力);--probe / --touch 必须开
+  enable: true
+  sign: -1.0                   # O_F_ext_hat_K × sign = 机器人对环境的力(触碰标定量出来,正常是 -1)
+  f_safe: 12.0                 # 非力控时的接触保护阈值(N);Franka 自己的碰撞反射在 20 N
+  f_abort: 15.0                # 力控轴上超过它就松开、停下
+  guard_axis: [0.0, 0.0, -1.0] # 接触保护只看竖直向下的分量(慢速下探时水平摩擦读数会误触发,2026-10-07 真机)
+  free_margin_m: 0.10          # TCP 高于纸面这么多 = 碰不到东西,零偏快速跟随。写字时 TCP 比笔尖高 3–5 cm,不要设得比这小
+  blind_ok_margin_m: 0.10      # TCP 高于纸面这么多时,外力读数冻结不算故障(只记时长)
+  guard_retreat_m: 0.0         # 意外接触触发保护后沿受力反方向退开多少(0 = 原地停)
+  # --probe(每笔落笔探到力再走,真机硬接触下推荐)的三道保险,含义见 cost_layers/real.py press_on 的说明(2026-10-13 真机加的):
+  probe_arm_s: 0.2             # 参考进入盯力高度后,头这么多秒不判接触(先去皮,清掉运动带出的假读数)
+  probe_confirm_s: 0.05        # 读数要连续这么久都过门槛才算碰到纸
+  probe_z_floor_below_paper_m: 0.005   # 指令笔尖最多压到纸面以下这么深(笔尖 / 纸面估偏太多时宁可悬空,不往下硬压)
+
+safety:
+  max_speed_mps: 0.10          # 规格里的限速最多这么大(oracle 接近笔时写的是 0.25 m/s),也是规划器固定项的 TCP 速度上限;第一次上真机可以再低
+  tcp_z_min_above_table: 0.005 # 规划器固定项:TCP 不低于桌面以上这么多(抓笔时 TCP 在桌面以上约 12 mm)
+  confirm: true                # 开始跟随前要按回车
+
+planner:
+  device: null                 # null = 自动(有 GPU 用 cuda,没有用 cpu);也可写 cpu / cuda:0
+  K: null                      # MPPI 采样数(默认 1024)。没有 GPU 时规划一拍要几十到上百毫秒,跟不上 50 Hz(run_real.json 里看 overruns),
+                               # 可以减到 256 试试;真机上首选给它一块 GPU
+
+esm:                           # 发给在线监控(esm_online/ros2_node.py)
+  backend: ros2                # ros2 | jsonl(不装 ROS 时把消息写进文件)| none
+  ns: /esm
+  state_hz: 50                 # /esm/robot_state 的频率
+
+fake:                          # --fake:tools/fake_joint_bridge.py
+  port: 5015
+  state_port: 5016
+  contact: true                # 在 scene.paper.surface_z 放一块假想纸面,按笔尖的名义位置算接触力(给 --probe / --touch 空跑)
+  contact_k: 4000.0            # 假想纸面的刚度 N/m(真机硬接触约 4–5 N/mm)
+  force_noise: 0.05

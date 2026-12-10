@@ -1,0 +1,12 @@
+# 执行器真机运行(real_write.py)最少需要的包,版本和作者环境一致(Python 3.10)。
+# torch:有 NVIDIA GPU 时按驱动选 CUDA 版本(https://pytorch.org/get-started/locally/),没有就装 CPU 版:
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0
+mujoco==3.14.0
+numpy==2.2.6
+PyYAML==6.0.3
+matplotlib==3.10.9
+pillow==12.3.0
+# 下面两个只有 sim_write.py 的 --source llm(调大模型写规格)才用;real_write.py 默认用手写规格(oracle),不需要
+# anthropic==2.3.0
+# requests==2.34.2

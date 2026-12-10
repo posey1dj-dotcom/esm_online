@@ -225,11 +225,29 @@ class OnlineMonitor:
 
 
 # ───────────── logs
+def code_version(path=None):
+    """Git commit of the repository this code runs from (short hash, "+dirty" if there are uncommitted changes), so every log says
+    which code produced it. ESM_CODE_VERSION overrides it (e.g. when the code was copied without .git); None if neither is available."""
+    import os
+    import subprocess
+    if os.environ.get("ESM_CODE_VERSION"):
+        return os.environ["ESM_CODE_VERSION"]
+    d = str(Path(path or __file__).resolve().parent)
+    try:
+        h = subprocess.run(["git", "-C", d, "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True, timeout=5)
+        if h.returncode != 0:
+            return None
+        dirty = subprocess.run(["git", "-C", d, "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True, timeout=5)
+        return h.stdout.strip() + ("+dirty" if dirty.stdout.strip() else "")
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
 class EpisodeLog:
     def __init__(self, path, meta):
         self.path = Path(path); self.path.parent.mkdir(parents=True, exist_ok=True)
         self.f = open(self.path, "w", encoding="utf-8")
-        self.write({"type": "meta", **meta})
+        self.write({"type": "meta", "code_version": code_version(), **meta})
 
     def write(self, obj):
         self.f.write(json.dumps(obj, ensure_ascii=False, default=float) + "\n"); self.f.flush()
