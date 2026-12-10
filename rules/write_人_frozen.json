@@ -1,0 +1,686 @@
+{
+ "task": "write_人",
+ "tag": "write_人",
+ "source": "p1_write_人_reply.txt",
+ "source_sha256": "cc12b4d5ff4f96d86cdc9301b110374b65353947f555097145631646799615cf",
+ "rejected": [],
+ "dependency_audit": [
+  {
+   "source": "motion_specification terms and responsibilities.spec_conformance_checker",
+   "expected_state": "executed TCP motion and planned tool-point tracking conform to reach, orientation, speed, write-path and grasp-lever specification terms; phase durations conform",
+   "disposition": "delegated",
+   "rule_ids": [],
+   "reason": "The input states that a separate spec-conformance program checks these terms. The rules generated here avoid duplicating them."
+  },
+  {
+   "source": "write spec frames_world['surface:paper'] and interface.frames.paper",
+   "expected_state": "actual paper frame origin agrees with the planner's assumed write surface frame",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R01_paper_position_planned_frame"
+   ],
+   "reason": "R01 compares the translation of paper.pose with spec:write.surface:paper during the write phase."
+  },
+  {
+   "source": "write spec frames_world['surface:paper'] and interface.frames.paper",
+   "expected_state": "actual paper orientation agrees with the planner's assumed write surface frame",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R02_paper_orientation_planned_frame"
+   ],
+   "reason": "R02 compares the orientation of paper.pose with spec:write.surface:paper during the write phase."
+  },
+  {
+   "source": "initial_scene description",
+   "expected_state": "pen body is initially near (0.45, 0.14) with its long axis along +x and tip near x=0.515",
+   "disposition": "partially_observable",
+   "rule_ids": [],
+   "reason": "pen.pose and nib.pose are measured, but the input gives only an approximate narrative location and axis, not an exact pen-body origin or full pose reference. Grasp failure is checked indirectly by R03/R03b and R04/R05."
+  },
+  {
+   "source": "grasp spec gripper width/force and physical_semantics.pen_body",
+   "expected_state": "gripper closes during grasp and, when closed on the pen barrel, its measured opening is consistent with the 16 mm barrel diameter",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R03_grasp_width_pen_barrel",
+    "R03b_gripper_closes_during_grasp"
+   ],
+   "reason": "R03b checks that closure occurs; R03 checks that the closed opening is consistent with the barrel diameter. Width is an engagement proxy, not a tactile or grip-force measurement."
+  },
+  {
+   "source": "grasp spec force 40 N and physical_semantics.pen_body no mechanical lock",
+   "expected_state": "grip force and friction are sufficient to prevent the pen from slipping",
+   "disposition": "partially_observable",
+   "rule_ids": [
+    "R04_pen_tcp_translation_hold",
+    "R05_pen_tcp_rotation_hold"
+   ],
+   "reason": "There is no internal grip-force or tactile measurement; ee_force is an end-effector external force magnitude. R04/R05 detect relative slip after the grasp capture but cannot verify the force margin before slip occurs."
+  },
+  {
+   "source": "intent 'grasp the pen normally and keep holding it' and physical_semantics.pen_body",
+   "expected_state": "pen body translation relative to TCP persists after grasp",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R04_pen_tcp_translation_hold"
+   ],
+   "reason": "R04 compares pos_in(pen,tcp) with its value captured at phase_end:grasp throughout lift, tilt, write and retreat."
+  },
+  {
+   "source": "intent 'grasp the pen normally and keep holding it' and physical_semantics.pen_body",
+   "expected_state": "pen body orientation relative to TCP persists after grasp",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R05_pen_tcp_rotation_hold"
+   ],
+   "reason": "R05 compares rel_pose(pen,tcp) with its value captured at phase_end:grasp throughout lift, tilt, write and retreat."
+  },
+  {
+   "source": "reference_bindings.spec:write.tool_point and physical_semantics.tool_point",
+   "expected_state": "the planner's estimated tool point equals the actual unloaded nib position in the TCP frame",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R06_unloaded_nib_tool_point"
+   ],
+   "reason": "R06 compares pos_in(nib,tcp) with spec:write.tool_point only when nib_paper_contact is 0. Loaded tip deflection is not compared with the unloaded reference."
+  },
+  {
+   "source": "reference_bindings.spec:write.tool_point assumption of a horizontal barrel at grasp",
+   "expected_state": "the full pen barrel orientation at grasp matches the planner's horizontal-axis assumption",
+   "disposition": "partially_observable",
+   "rule_ids": [
+    "R06_unloaded_nib_tool_point"
+   ],
+   "reason": "No explicit expected relative-orientation reference is supplied. R06 catches the resulting unloaded tip offset but does not check the full barrel orientation."
+  },
+  {
+   "source": "write term z placement and phase_meanings.write",
+   "expected_state": "the pen tip contacts the paper during the drawing portions of the write phase",
+   "disposition": "partially_observable",
+   "rule_ids": [
+    "R10_paper_contact_occurs_during_write",
+    "R07_ink_deposition_during_contact"
+   ],
+   "reason": "nib_paper_contact is measured, but the input supplies no pen-down/pen-up schedule. R10 checks that contact occurs somewhere in the write phase; R07 checks ink deposition while contact is observed. Per-stroke contact timing cannot be checked."
+  },
+  {
+   "source": "intent to write on the paper and ink.new_marks semantics",
+   "expected_state": "new ink marks are deposited while the pen tip presses on the paper",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R07_ink_deposition_during_contact"
+   ],
+   "reason": "R07 counts missing ink only during write-phase samples where nib_paper_contact is 1."
+  },
+  {
+   "source": "spec:write.path and intent to write character '人' along planned strokes",
+   "expected_state": "new ink marks lie on or near the planned stroke polylines",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R08_ink_marks_near_planned_path"
+   ],
+   "reason": "R08 applies distance_to_path to ink.new_marks against spec:write.path during the write phase. It checks spatial proximity, not stroke order or progress."
+  },
+  {
+   "source": "intent to write on the paper and ink.new_marks_off_paper semantics",
+   "expected_state": "no new ink marks are deposited outside the paper",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R09_no_ink_outside_paper"
+   ],
+   "reason": "R09 checks that ink.new_marks_off_paper remains zero during the write phase."
+  },
+  {
+   "source": "task_intent character height about 6 cm",
+   "expected_state": "the produced character has height about 0.06 m",
+   "disposition": "unobservable",
+   "rule_ids": [],
+   "reason": "ink.new_marks reports only newly deposited points per sample; no accumulated ink-mark set or character-size/bounding-box operator is registered. The planned path is delegated to the spec-conformance checker, but the actual produced character size cannot be checked here."
+  },
+  {
+   "source": "phase_meanings.write, spec:write.path and interface.known_interface_gaps",
+   "expected_state": "strokes are drawn in the listed order and with intended progress along the path",
+   "disposition": "partially_observable",
+   "rule_ids": [
+    "R08_ink_marks_near_planned_path"
+   ],
+   "reason": "R08 checks only spatial proximity of new ink marks to the path. Planned tool-point path tracking is delegated to the spec-conformance checker, but actual ink stroke order, direction and within-stroke progress cannot be verified from new marks alone."
+  },
+  {
+   "source": "initial_scene.paper and write spec frames_world['surface:paper']",
+   "expected_state": "the paper remains stationary and aligned with the planned frame during writing",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R01_paper_position_planned_frame",
+    "R02_paper_orientation_planned_frame"
+   ],
+   "reason": "R01/R02 compare the continuously measured paper.pose with the planned write frame during the write phase; a shift during writing changes the residual."
+  },
+  {
+   "source": "intent 'then lift the pen away from the paper and hold still' and phase_meanings.retreat",
+   "expected_state": "the pen tip does not touch the paper during retreat",
+   "disposition": "monitored",
+   "rule_ids": [
+    "R11_no_contact_during_retreat"
+   ],
+   "reason": "R11 checks that nib_paper_contact is 0 during the retreat phase. Holding the pen during retreat is covered by R04/R05."
+  },
+  {
+   "source": "physical_semantics.pen_tip and interface.known_interface_gaps",
+   "expected_state": "tip-paper contact force or writing pressure is within an intended range",
+   "disposition": "unobservable",
+   "rule_ids": [],
+   "reason": "Only a binary nib_paper_contact signal is available. There is no measurement of the tip-paper contact force, so writing pressure and the corresponding compliant-tip deflection cannot be checked against an expected force."
+  }
+ ],
+ "unobservable": [
+  {
+   "condition": "complete produced character height/size (about 6 cm) and complete accumulated character shape",
+   "reason": "ink.new_marks reports only newly deposited points per sample; no accumulated ink-mark set or character-size/bounding-box operator is registered. The planned path is delegated to the spec-conformance checker, but the actual produced size cannot be checked here."
+  },
+  {
+   "condition": "actual ink stroke order, stroke direction and within-stroke progress/timing",
+   "reason": "ink.new_marks reports only newly deposited points per sample; distance_to_path checks spatial proximity but not order or progress. The specification supplies no time-indexed path progress and no explicit pen-down/pen-up schedule. Planned tool-path tracking is delegated to the separate spec-conformance program, but actual ink order cannot be verified here."
+  },
+  {
+   "condition": "grip force magnitude and friction margin",
+   "reason": "There is no internal grip-force or tactile measurement. ee_force is an end-effector external force magnitude, not the internal gripping force. R04/R05 can only detect relative slip after the grasp capture."
+  },
+  {
+   "condition": "full pen barrel orientation at grasp versus the planner's horizontal-barrel assumption",
+   "reason": "No explicit expected relative-orientation reference is supplied. R06 checks the resulting unloaded tip offset but not the full barrel orientation relative to the TCP."
+  },
+  {
+   "condition": "exact initial pen-body pose and exact initial grasp location",
+   "reason": "The initial scene gives only an approximate location and long-axis direction, not an exact pen-body origin or full orientation reference. R03/R03b and R04/R05 catch grasp failure indirectly."
+  },
+  {
+   "condition": "tip-paper contact force and writing pressure",
+   "reason": "Only the binary nib_paper_contact signal is available; there is no measurement of the tip-paper contact force. The compliant-tip deflection under writing load therefore cannot be checked against an expected force."
+  }
+ ],
+ "calibration_episodes": [
+  "ink_L0_人_s1",
+  "ink_L0_人_s2",
+  "ink_L0_人_s3",
+  "ink_L0_人_s4"
+ ],
+ "policy": "tau=max(1.25*M, floor); 4 normals, each >= 20 valid frames; main = ('normal', 'capability_bound'); k=1 main",
+ "frozen_utc": "2026-12-03T07:55:40Z",
+ "rules": [
+  {
+   "id": "R01_paper_position_planned_frame",
+   "entity": "paper",
+   "attribute": "actual paper frame origin relative to the planned write surface frame",
+   "frame": "world / spec:write.surface:paper",
+   "source": "spec_implied",
+   "evidence": "The write term lays out path 'write' in frame surface:paper using frames_world['surface:paper']; the task requires writing on the actual paper, whose pose is measured as paper.pose.",
+   "active": {
+    "phases": [
+     "write"
+    ],
+    "gate": null
+   },
+   "expected": {
+    "type": "spec_ref",
+    "binding": "spec:write.surface:paper"
+   },
+   "observed": {
+    "signal": "paper.pose"
+   },
+   "metric": "l2",
+   "unit": "m",
+   "rationale": "If the actual paper sheet is displaced from the planner's assumed paper frame, the planned pen path will not be located on the paper as intended even when TCP path tracking is perfect.",
+   "limitations": "Checks the translation component only; orientation is checked separately by R02. The planned frame is available only after the write spec is issued, so the rule is active in the write phase. Numeric tolerance is left to runtime preparation.",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.0005,
+     "1.0": 0.0005,
+     "1.5": 0.00075
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "capability_bound",
+    "main_result": true,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R02_paper_orientation_planned_frame",
+   "entity": "paper",
+   "attribute": "actual paper orientation relative to the planned write surface frame",
+   "frame": "world / spec:write.surface:paper",
+   "source": "spec_implied",
+   "evidence": "The write term lays out path 'write' in frame surface:paper using frames_world['surface:paper']; paper.pose is the measured actual paper surface frame with the same axis convention.",
+   "active": {
+    "phases": [
+     "write"
+    ],
+    "gate": null
+   },
+   "expected": {
+    "type": "spec_ref",
+    "binding": "spec:write.surface:paper"
+   },
+   "observed": {
+    "signal": "paper.pose"
+   },
+   "metric": "rotation_angle",
+   "unit": "deg",
+   "rationale": "A rotational misalignment between the actual paper and the planned paper frame would rotate the planned character on the physical paper even if the TCP follows the planned path exactly.",
+   "limitations": "Checks orientation only; translation is checked separately by R01. The planned frame is available only after the write spec is issued, so the rule is active in the write phase. Numeric tolerance is left to runtime preparation.",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.3,
+     "1.0": 0.3,
+     "1.5": 0.44999999999999996
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "capability_bound",
+    "main_result": true,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R03_grasp_width_pen_barrel",
+   "entity": "gripper and pen",
+   "attribute": "measured finger opening when closed on the pen barrel",
+   "frame": "gripper",
+   "source": "spec_implied",
+   "evidence": "physical_semantics.pen_body states the barrel radius is 8 mm; the grasp spec commands width 0.0 with force 40 N; the task intent says 'grasp the pen normally and keep holding it'.",
+   "active": {
+    "phases": [
+     "grasp"
+    ],
+    "gate": {
+     "signal": "gripper.width",
+     "op": "<",
+     "value": 0.03
+    }
+   },
+   "expected": {
+    "type": "constant",
+    "binding": 0.016
+   },
+   "observed": {
+    "signal": "gripper.width"
+   },
+   "metric": "abs",
+   "unit": "m",
+   "rationale": "When the parallel fingers close on a 16 mm-diameter barrel, the measured opening should be approximately the barrel diameter. A much smaller opening indicates that the pen is not between the pads.",
+   "limitations": "Gripper width is an engagement proxy, not a tactile contact or grip-force measurement. The gate keeps the rule inactive while the gripper is still open; closure is checked separately by R03b. Numeric tolerance is left to runtime preparation.",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.0007031250000000006,
+     "1.0": 0.0009375000000000008,
+     "1.5": 0.0014062500000000012
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "insufficient_valid_frames",
+    "main_result": false,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R03b_gripper_closes_during_grasp",
+   "entity": "gripper",
+   "attribute": "gripper closure during grasp",
+   "frame": "gripper",
+   "source": "spec_implied",
+   "evidence": "phase_meanings.grasp is 'close the gripper on the pen barrel'; the grasp spec commands width 0.0.",
+   "active": {
+    "phases": [
+     "grasp"
+    ],
+    "gate": null
+   },
+   "expected": {
+    "type": "effect",
+    "binding": "gripper.width<0.03"
+   },
+   "observed": {
+    "signal": "gripper.width"
+   },
+   "metric": "missing_duration",
+   "unit": "s",
+   "rationale": "The grasp phase must produce a closed finger opening. If closure never occurs, the subsequent grip-width check R03 would be UNKNOWN because its gate would remain false.",
+   "limitations": "The threshold 0.03 m is a coarse 'closed' predicate separating open 0.08 m from barrel-width ~0.016 m; it is not a tolerance for the final grasp width. This rule checks only that closure occurs, not the final width (R03) or holding (R04/R05).",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.1,
+     "1.0": 0.1,
+     "1.5": 0.15000000000000002
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "insufficient_valid_frames",
+    "main_result": false,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R04_pen_tcp_translation_hold",
+   "entity": "pen-gripper grasp",
+   "attribute": "relative translation of the pen body in the TCP frame after grasp",
+   "frame": "TCP",
+   "source": "intent",
+   "evidence": "interpreted_intent says 'grasp the pen normally and keep holding it'; physical_semantics.pen_body states the pen is held only by friction with no mechanical lock.",
+   "active": {
+    "phases": [
+     "lift",
+     "tilt",
+     "write",
+     "retreat"
+    ],
+    "gate": null
+   },
+   "expected": {
+    "type": "captured_ref",
+    "binding": "capture(pos_in(pen,tcp), at=phase_end:grasp)"
+   },
+   "observed": {
+    "signal": "pos_in(pen,tcp)"
+   },
+   "metric": "l2",
+   "unit": "m",
+   "rationale": "A rigid grasp should keep the pen body at a fixed translation relative to the TCP. A change reveals that the pen is slipping through the fingers or being left behind while the TCP moves.",
+   "limitations": "The relation is captured at the end of grasp and may already contain a bad initial grasp; the rule checks persistence, not the correctness of the initial grasp. Rotation is checked separately by R05. Numeric tolerance is left to runtime preparation.",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.0005,
+     "1.0": 0.0005,
+     "1.5": 0.00075
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "capability_bound",
+    "main_result": true,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R05_pen_tcp_rotation_hold",
+   "entity": "pen-gripper grasp",
+   "attribute": "relative orientation of the pen body in the TCP frame after grasp",
+   "frame": "TCP",
+   "source": "intent",
+   "evidence": "interpreted_intent says 'grasp the pen normally and keep holding it'; a friction-only grasp can allow the pen to rotate, changing the writing tool direction.",
+   "active": {
+    "phases": [
+     "lift",
+     "tilt",
+     "write",
+     "retreat"
+    ],
+    "gate": null
+   },
+   "expected": {
+    "type": "captured_ref",
+    "binding": "capture(rel_pose(pen,tcp), at=phase_end:grasp)"
+   },
+   "observed": {
+    "signal": "rel_pose(pen,tcp)"
+   },
+   "metric": "rotation_angle",
+   "unit": "deg",
+   "rationale": "If the pen rotates relative to the TCP after grasp, the physical tool direction no longer follows the planned TCP orientation and the grasp may be degrading.",
+   "limitations": "Captured at the end of grasp; checks persistence, not the correctness of the initial grasp orientation. Rotation about the pen's own long axis is also included in the residual. Numeric tolerance is left to runtime preparation.",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.3,
+     "1.0": 0.3,
+     "1.5": 0.44999999999999996
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "capability_bound",
+    "main_result": true,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R06_unloaded_nib_tool_point",
+   "entity": "pen tip / planner tool point",
+   "attribute": "unloaded nib position in TCP versus the planner's estimated write tool point",
+   "frame": "TCP",
+   "source": "spec_implied",
+   "evidence": "reference_bindings.spec:write.tool_point is an estimated planning reference computed from the perceived pen pose assuming a horizontal barrel; its observed counterpart is pos_in(nib,tcp), and the write term uses this tool point.",
+   "active": {
+    "phases": [
+     "write"
+    ],
+    "gate": {
+     "signal": "nib_paper_contact",
+     "op": "==",
+     "value": 0
+    }
+   },
+   "expected": {
+    "type": "spec_ref",
+    "binding": "spec:write.tool_point"
+   },
+   "observed": {
+    "signal": "pos_in(nib,tcp)"
+   },
+   "metric": "l2",
+   "unit": "m",
+   "rationale": "If the actual unloaded tip differs from the planner's estimated tool point, for example because the barrel was tilted at grasp, the TCP path will not place the physical tip where the write term intends.",
+   "limitations": "Only contact-free samples are compared because the compliant tip deflects under writing load; loaded tip position is not checked against this unloaded reference. The tool point is an estimate with a documented tilt-error source and no documented accuracy figure. Numeric tolerance is left to runtime preparation.",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.0005,
+     "1.0": 0.0005338384046634649,
+     "1.5": 0.0008007576069951973
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "normal",
+    "main_result": true,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R07_ink_deposition_during_contact",
+   "entity": "ink and paper",
+   "attribute": "new ink marks while the pen tip presses on the paper",
+   "frame": "actual paper surface",
+   "source": "intent",
+   "evidence": "The task is to write the character on the paper. ink.new_marks reports marks newly deposited during (t-0.1 s, t] at the tip location while the tip presses on a surface; nib_paper_contact is 1 when the tip contacts the paper.",
+   "active": {
+    "phases": [
+     "write"
+    ],
+    "gate": {
+     "signal": "nib_paper_contact",
+     "op": "==",
+     "value": 1
+    }
+   },
+   "expected": {
+    "type": "effect",
+    "binding": "ink.new_mark_count>0"
+   },
+   "observed": {
+    "signal": "ink.new_mark_count"
+   },
+   "metric": "missing_duration",
+   "unit": "s",
+   "rationale": "During eligible paper contact in the write phase, the writing process should deposit new ink. A prolonged contact interval with no new marks indicates that no effective writing is being produced even if the TCP follows the path.",
+   "limitations": "The input gives no pen-down/pen-up schedule; the rule uses the observed contact signal as the eligibility gate. A pressed but stationary tip may not create a new mark in every sample, and normal short gaps are handled by runtime-prepared persistence. Shape and size are not checked here.",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.1,
+     "1.0": 0.125,
+     "1.5": 0.1875
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "normal",
+    "main_result": true,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R08_ink_marks_near_planned_path",
+   "entity": "ink marks",
+   "attribute": "spatial proximity of new ink marks to the planned strokes",
+   "frame": "actual paper surface versus planned path frame",
+   "source": "spec_direct",
+   "evidence": "spec:write.path defines the planned strokes in the planned paper surface frame; the task requires writing character '人' along the planned strokes.",
+   "active": {
+    "phases": [
+     "write"
+    ],
+    "gate": null
+   },
+   "expected": {
+    "type": "path",
+    "binding": "spec:write.path"
+   },
+   "observed": {
+    "signal": "ink.new_marks"
+   },
+   "metric": "distance_to_path",
+   "unit": "m",
+   "rationale": "Ink marks deposited during writing should lie on or near the planned strokes. Marks far from the path indicate that the effect is misplaced even if new ink is being produced.",
+   "limitations": "Checks spatial proximity only, not stroke order, direction, speed, character size or cumulative character shape. It compares new marks in the actual paper frame with the path in the planned paper frame; a mismatch also reflects paper-frame misalignment, which is checked separately by R01/R02. UNKNOWN when no new marks are present. Numeric tolerance is left to runtime preparation.",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.004111246119265932,
+     "1.0": 0.005481661492354576,
+     "1.5": 0.008222492238531864
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "normal",
+    "main_result": true,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R09_no_ink_outside_paper",
+   "entity": "ink marks",
+   "attribute": "new ink marks deposited outside the paper",
+   "frame": "actual paper surface and paper boundary",
+   "source": "intent",
+   "evidence": "The task requires writing on the paper. ink.new_marks_off_paper counts new marks deposited outside the paper.",
+   "active": {
+    "phases": [
+     "write"
+    ],
+    "gate": null
+   },
+   "expected": {
+    "type": "constant",
+    "binding": 0
+   },
+   "observed": {
+    "signal": "ink.new_marks_off_paper"
+   },
+   "metric": "abs",
+   "unit": "count",
+   "rationale": "The intended effect must be located on the paper. Any new off-paper mark is a misplaced writing effect.",
+   "limitations": "Counts newly deposited marks per sample outside the measured paper boundary; it does not identify their source. It covers the write phase only. Numeric tolerance is left to runtime preparation.",
+   "calibration": {
+    "threshold": {
+     "0.75": 1.0,
+     "1.0": 1.0,
+     "1.5": 1.5
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "capability_bound",
+    "main_result": true,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R10_paper_contact_occurs_during_write",
+   "entity": "pen tip and paper contact",
+   "attribute": "occurrence of paper contact during the write phase",
+   "frame": "paper",
+   "source": "spec_implied",
+   "evidence": "The write term's z placement puts the tip on the paper surface, and phase_meanings.write includes putting the tip down and drawing strokes. Normal calibration shows nib_paper_contact can be 1 during write.",
+   "active": {
+    "phases": [
+     "write"
+    ],
+    "gate": null
+   },
+   "expected": {
+    "type": "effect",
+    "binding": "nib_paper_contact>0"
+   },
+   "observed": {
+    "signal": "nib_paper_contact"
+   },
+   "metric": "missing_duration",
+   "unit": "s",
+   "rationale": "Writing requires tip-paper contact at least during drawing. This prerequisite rule catches a write phase with no contact, which the contact-gated ink-deposition rule R07 could otherwise miss.",
+   "limitations": "No explicit pen-down/pen-up schedule is supplied, so the rule cannot verify contact specifically during each stroke; it measures time since the last contact over the whole write phase. Normal inter-stroke lifts contribute and are handled by runtime-prepared persistence. Contact is a prerequisite, not evidence that ink was deposited.",
+   "calibration": {
+    "threshold": {
+     "0.75": 3.375,
+     "1.0": 4.5,
+     "1.5": 6.75
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "normal",
+    "main_result": true,
+    "enabled": true
+   }
+  },
+  {
+   "id": "R11_no_contact_during_retreat",
+   "entity": "pen tip and paper contact",
+   "attribute": "no paper contact after lifting away",
+   "frame": "paper",
+   "source": "intent",
+   "evidence": "The task intent ends with 'then lift the pen away from the paper and hold still', and phase_meanings.retreat is 'lift away from the paper and hold still'.",
+   "active": {
+    "phases": [
+     "retreat"
+    ],
+    "gate": null
+   },
+   "expected": {
+    "type": "constant",
+    "binding": 0
+   },
+   "observed": {
+    "signal": "nib_paper_contact"
+   },
+   "metric": "abs",
+   "unit": "0/1",
+   "rationale": "After writing, the pen tip should no longer touch the paper. Contact during retreat indicates dragging or failure to lift the pen away.",
+   "limitations": "Checks binary contact only, not height or force. Holding the pen during retreat is checked by R04/R05. Numeric tolerance is left to runtime preparation.",
+   "calibration": {
+    "threshold": {
+     "0.75": 0.5,
+     "1.0": 0.5,
+     "1.5": 0.75
+    },
+    "hold_samples": 3,
+    "release_samples": 3,
+    "release_frac": 0.8,
+    "status": "capability_bound",
+    "main_result": true,
+    "enabled": true
+   }
+  }
+ ]
+}

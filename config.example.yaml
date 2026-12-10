@@ -1,0 +1,66 @@
+# esm_online config (copy to config.yaml and edit). Units: m, mm where named, N, s.
+rate_hz: 10.0
+max_age_s: 0.2               # skip a frame if any input is older than this
+log_dir: /home/USER/esm_logs
+save_images_every: 10        # save ZED + D405 jpg every N frames (0 = off); useful to find perception failures
+
+topics:                      # check with `ros2 topic list`; names below are the usual defaults of the wrappers
+  zed_rgb: /zed/zed_node/left/image_rect_color
+  zed_depth: /zed/zed_node/depth/depth_registered          # 32FC1, metres, registered to the left image
+  zed_info: /zed/zed_node/left/camera_info
+  d405_rgb: /camera/camera/color/image_rect_raw
+  d405_depth: /camera/camera/aligned_depth_to_color/image_raw   # 16UC1, millimetres, aligned to colour (align_depth.enable:=true)
+  d405_info: /camera/camera/color/camera_info
+  robot_state: /franka_robot_state_broadcaster/robot_state
+  gripper: /fr3_gripper/joint_states
+  phase: /esm/phase
+  spec: /esm/spec
+  episode: /esm/episode
+  alarm: /esm/alarm
+  status: /esm/status
+
+depth_scale: {zed: 1.0, d405: 0.001}
+
+robot_state:                 # franka_ros2: FrankaRobotState with o_t_ee (PoseStamped) and o_f_ext_hat_k (WrenchStamped)
+  type: franka_msgs/msg/FrankaRobotState
+  ee_pose_field: o_t_ee
+  force_field: o_f_ext_hat_k
+tcp_in_ee_m: [0.0, 0.0, 0.0] # TCP used by the planner's specs, in the EE frame of O_T_EE (0 if the EE frame is already that TCP)
+
+gripper:
+  finger_joint_substrings: [finger_joint]
+
+extrinsics: /home/USER/esm_calib/extrinsics.yaml   # written by tools/solve_calib.py: T_base_zed, T_ee_d405 (4x4, OpenCV optical frames)
+
+paper:
+  method: plane              # plane: tag corners intersected with the table plane + 2-D fit (robust with 1-2 tags); pnp: 6-DoF PnP (R44 batch)
+  surface_z: 0.0             # paper top surface height in the robot base frame (measure: touch it with the TCP)
+  half_x_mm: 105.0           # paper frame x = writing "right"; half size (A5 landscape 210 x 148 mm -> 105 / 74)
+  half_y_mm: 74.0
+  tags_mm:                   # written by tools/make_tags.py (corners TL, TR, BR, BL of each tag in the paper frame, mm)
+    0: [[-99.0, 68.0], [-83.0, 68.0], [-83.0, 52.0], [-99.0, 52.0]]
+    1: [[83.0, 68.0], [99.0, 68.0], [99.0, 52.0], [83.0, 52.0]]
+    2: [[83.0, -52.0], [99.0, -52.0], [99.0, -68.0], [83.0, -68.0]]
+    3: [[-99.0, -52.0], [-83.0, -52.0], [-83.0, -68.0], [-99.0, -68.0]]
+
+pen:
+  radius_m: 0.0083           # barrel radius incl. tape
+  nib_x_m: 0.065             # nib along the pen axis from the pen origin (= midpoint between the band centres if they are symmetric)
+  band_x_m: {green: -0.030, magenta: 0.030}   # band centres along the axis from the pen origin (+ towards the nib)
+  hsv:                       # OpenCV HSV ranges [lo, hi] (H 0-180); tune with tools/tune_hsv.py under the real lighting
+    green: [[45, 120, 50], [85, 255, 255]]
+    magenta: [[140, 120, 50], [170, 255, 255]]
+
+contact:                     # nib-paper contact from the end-effector force z, relative to the pen-in-air baseline of the 'tilt' phase
+  sign: 1.0                  # +1 if pressing the pen on the paper increases force z in the log (check with a press test); the sim is -1
+  enter_N: 0.6
+  exit_N: 0.35
+
+ink:
+  tol_zed_m: 0.0025          # pixel counts as visible paper if its depth is within this of the estimated paper plane
+  tol_d405_m: 0.002
+
+monitor:
+  frozen: /home/USER/esm_calib/frozen_write_十.json   # from tools/calibrate_monitor.py; empty = record only (for calibration runs)
+  c: 1.25
+  lag: 1

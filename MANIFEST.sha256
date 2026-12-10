@@ -1,0 +1,25 @@
+# 来源: mason@172.16.110.105:/mnt/mason/posey/projects/write_sim/esm_online (rules 来自 results/mon_bench/claude/R39_bench_current/rules)
+# 拉取时间: 2026-12-10T09:21Z
+e347c7fd9e9effe81444dc6249e0d7cb6de93f6c7ee2c499526ef864207ce613  ./README.md
+54826dd58ccfed328e0ce7a2aac04f7dc23f682725c683308e10004adb8d3cb4  ./config.example.yaml
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./esm_online/__init__.py
+6158a4820fffec8b4faea7721883ba4b953c12a88cdd812374ecc961e071c87f  ./esm_online/core.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./esm_online/esm/__init__.py
+8605ba32098b7e5d5293020908dd33d0e8d3f2410bf1e128e35a13da95302b9e  ./esm_online/esm/events.py
+01b2cc932629aef7af9b707cb65e19122eaac569df65b5f803b23e75d813e537  ./esm_online/esm/monitor.py
+0313a4680a1213bce6ca9cd2d2a7252cb5f9ea78860bcd13fc46bb819f5cf7fa  ./esm_online/esm/obs.py
+a723fc222208f6403d9d289463ee4659aeb4d33ebb1ddb68cb9d8d3650affaa5  ./esm_online/executor_bridge.py
+d96b6e6c56f55a2761b0fd796e0d547028b8516ac6ae77f3eabec9755f800fb8  ./esm_online/percep.py
+7828ed77437d5fce29d62f6f9e4ecc9ac6b32178fc3f564cc717034304e9c1d2  ./esm_online/ros2_node.py
+f4eae413bbd1bf357678e7d01cb96a77e1f63be9c3aabb39d435f33d89de6624  ./rules/write_人_frozen.json
+1d9edc62e4107afe22e89bd86db3b2afc29b3d8892f1ae329a80cc5a0e2605d8  ./rules/write_十_frozen.json
+29f82ba02a3c207be0be336859775508d53d80634da95124a332c50767e8f1a2  ./rules/write_土_frozen.json
+dca39ef7ec0524d4bc93115e61aadf79d016f1784253c0701d42995306bf321e  ./rules/write_工_frozen.json
+7c98a39b6e1c1a7db7bd343c332f915f0602bacac704826f26442d2784928a47  ./tools/calibrate_monitor.py
+c3f117b58ad13769ff44f1fc52004d9c1d43f225682da3c8123145ba108ca176  ./tools/collect_calib.py
+10023e5060f1d36cff579f05e2e1674de6854273182114c82354bae6b7bc6526  ./tools/make_board.py
+3f5d14e8091b4e1881ce03e6f91c2279a808419116baa5271de48043232bf711  ./tools/make_tags.py
+6f1cd30a338b791b62d588aabe3f343ac5f8dfbfebdc556793685984f8f4328f  ./tools/replay_log.py
+5b8ad399e9d32a7bb0a5cc6fe598433dcdc58fbfa9e2560fdd71d83145bd5c8d  ./tools/replay_sim.py
+21bbc16d3c319f85c9ff2ef14179d86023756a81f4a190f302c874a9740de31d  ./tools/solve_calib.py
+10b32b2e7382dff00659f4b532b7dfe4a38ed25cab2cec3798625d38a7113e03  ./tools/tune_hsv.py

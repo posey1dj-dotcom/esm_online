@@ -1,0 +1,60 @@
+# esm_online：写字监控上真机（感知 + 规则，ROS2）
+
+把仿真里的写字监控（R39 规则 + R44 感知）搬到真机上，在线运行，同时记日志，方便找瓶颈。
+
+## 组成
+
+| 文件 | 作用 |
+|---|---|
+| `esm_online/ros2_node.py` | ROS2 节点：读相机、机器人状态和执行器发来的阶段与规格，按 10 Hz 跑感知和规则，发报警，记日志 |
+| `esm_online/percep.py` | 感知（与 R44 相同的算法，几何、颜色、力的方向可在配置里改） |
+| `esm_online/core.py` | 在线监控核心（与离线评测同一套规则、观测和报警逻辑，逐帧运行）、日志读写、校准 |
+| `esm_online/executor_bridge.py` | 你的执行器需要发布的四样东西（开始/结束、阶段、规格） |
+| `esm_online/esm/` | 规则引擎（`src/esm` 的 monitor、obs、events 三个文件的副本） |
+| `tools/` | 打印标记、相机外参标定、色带颜色调参、监控阈值校准、日志回放、仿真等价性检查 |
+| `config.example.yaml` | 配置模板 |
+
+## 依赖
+
+ROS2（Humble 或更新）、`cv_bridge`、ZED ROS2 wrapper、`realsense2_camera`、franka_ros2；Python：`numpy`、`pyyaml`、`opencv-contrib-python>=4.8`（需要新版 aruco 接口；apt 自带的 4.5 不够）。
+
+## 上真机的步骤
+
+1. **准备标记**
+   - 纸：`python tools/make_tags.py --width-mm 210 --height-mm 148 --out tags.png`，按 100% 打印，量一个 tag 确认是 16 mm；把输出的 `tags_mm` 填进配置。纸在桌上可以不固定（要监控纸被拖），但开始时要放在规划器以为的位置附近。
+   - 笔：在笔杆上缠两圈彩色胶带（绿、品红），离抓笔中心各 3 cm；量出笔尖到中心的距离填 `pen.nib_x_m`，笔杆半径（含胶带）填 `pen.radius_m`。
+2. **相机**
+   - D405 装在手上，对着两指之间（D405 最近 7 cm），对齐深度到彩色：`align_depth.enable:=true`。
+   - ZED 固定在能同时看到纸和 4 个 tag 的地方。R44 仿真里从正后方看会被手挡住纸，最后放在机器人侧面、仰角约 40°、距纸约 0.7 m；写字时手仍会挡住正在写的地方，墨迹主要靠 D405 看。
+3. **外参标定**（要求：约 1 mm / 0.1°。仿真里 ZED 有 2 mm / 0.2° 误差时，两路相机看到的同一笔画错开约 3.5 mm）
+   - `python tools/make_board.py --out board.png`，打印贴在硬板上。
+   - D405（手上）：板子固定在桌上，`python tools/collect_calib.py --config config.yaml --camera d405 --out s_d405.npz`，换 15–25 个姿态各按一次回车。
+   - ZED（固定）：板子固定在手上，`--camera zed --out s_zed.npz`，同样采 15–25 个姿态。
+   - `python tools/solve_calib.py --samples s_d405.npz --out extrinsics.yaml`，ZED 同理。看输出的一致性（位置散布、角度）是否在 1 mm / 0.1° 左右。
+4. **力的方向和接触阈值**：拿笔悬空时看 `/esm/status` 里的 `fz`，再把笔压在纸上，看 fz 往哪个方向变、变多少；`contact.sign` 填 +1（压纸时变大）或 −1，`enter_N` 取压纸变化量的一半左右。
+5. **色带颜色**：先跑一局只记录（`monitor.frozen` 留空，`save_images_every: 5`），从保存的 D405 图里量出两段色带的位置，`python tools/tune_hsv.py xxx_d405.jpg --green x y w h --magenta x y w h`，把输出填进配置。
+6. **执行器对接**：在你的写字执行器里用 `executor_bridge.EsmPublisher` 发布开始/结束（带要写的笔画 `path_mm`，纸面坐标，和仿真的 target_mm 一样）、每次阶段切换（approach / grasp / lift / tilt / write / retreat）、每个新的规格窗口（与仿真 trace 里的 specs 同格式，含 `frames_world` 里的 `surface:paper`）。
+7. **校准监控阈值**：同一个字写 8–12 局正常的（至少 4 局），只记录；然后
+   `python tools/calibrate_monitor.py --rules <R39 rules/write_十_frozen.json> --logs logs/*.jsonl --out frozen_write_十.json`
+   规则是按字生成的（现有 人、十、土、工 四个字）；写别的字要先用生成流程为它生成规则。
+8. **在线监控**：`monitor.frozen` 填上一步的文件，运行节点：
+   `python -m esm_online.ros2_node --ros-args -p config:=config.yaml`
+   报警发在 `/esm/alarm`，同时打印；每局日志在 `log_dir`。
+9. **事后分析**：`python tools/replay_log.py --frozen frozen.json --log logs/xxx.jsonl --c 1.5` 换阈值重放；日志里每帧有感知是否成功、tag 个数、色带像素、各模块耗时。
+
+## 上真机时重点看的瓶颈（仿真里已经暴露或无法验证的）
+
+| 项目 | 仿真里的情况 | 真机上看什么 |
+|---|---|---|
+| 运行速度 | 感知约 0.1 s/帧（CPU），规则 < 1 ms | `/esm/status` 的 `ms_percep`；超过 0.1 s 会掉帧 |
+| ZED 被手挡住 | 写字时正在写的区域基本看不到 | 墨迹靠 D405；ZED 主要用来看纸位姿 |
+| 两路相机对不齐 | 外参误差 0.2° / 2 mm 时同一笔画出现两条 | 外参标定的一致性；日志里墨迹是否有平行重复线 |
+| 纸位姿 | PnP 在 tag 少时会跳（p95 约 10 mm）；改用桌面平面 + 二维拟合后 p95 约 1.4 mm（默认） | `n_tags`；手挡住几个 tag；`paper.surface_z` 要量准 |
+| 笔尖碰纸 | 仿真力没噪声，加了 0.3 N 噪声仍可判断 | Franka 外力估计的噪声和漂移；轻笔压时能否分出来 |
+| 墨迹检测 | 仿真里是最大短板：断墨一局也没提前报（真值 21 局提前）；笔尖附近 7 mm 看不到、ZED 被手挡，墨迹中位延迟约 1 s | 真实笔迹线宽、反光、阴影；D405 能否看到笔尖后方刚写下的墨迹（可调 D405 安装角度）；`marks` 是否和真实笔画一致 |
+| 色带检测 | 仿真颜色纯 | 真实光照下的颜色阈值；手指遮挡 |
+| 阈值 | 现行校准取正常局单帧最大残差，感知噪声会把阈值抬高（R42：约为每帧噪声的 5–8 倍） | 校准后各规则的阈值是否大到失去意义（看 calibrate_monitor 的输出） |
+
+## 和离线评测一致性的检查
+
+`python tools/replay_sim.py 十` 在服务器上用仿真局检查：在线监控逐帧运行的结果，应和 R44 离线评测的校准量、每局首次报警完全一致。

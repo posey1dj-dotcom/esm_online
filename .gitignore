@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+# 真机运行产物：日志、图像、外参、本地配置不进仓库
+logs/
+replay_logs/
+*.jsonl
+*.jpg
+*.png
+*.bag
+rosbag*/
+config.yaml
+extrinsics*.yaml
