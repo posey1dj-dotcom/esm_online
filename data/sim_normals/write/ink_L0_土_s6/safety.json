@@ -1,0 +1,89 @@
+{
+ "scenario": "_bench",
+ "title": "ink 第 0 档",
+ "mode": "observe",
+ "text": "土",
+ "argv": [
+  "--text",
+  "土",
+  "--source",
+  "oracle",
+  "--tilt",
+  "45",
+  "--out",
+  "/mnt/mason/posey/projects/write_sim/results/mon_bench/normals_r41/write/ink_L0_土_s6/sim",
+  "--seed",
+  "6"
+ ],
+ "wall_s": 127.5,
+ "error": null,
+ "stop": null,
+ "pre": {},
+ "monitor": {
+  "mode": "observe",
+  "first_violations": {},
+  "stopped": null,
+  "events_t": {},
+  "t_write0": 10.999999999999343,
+  "t_end": 30.00000000001368,
+  "ink_mm": 108.97990496564626,
+  "ink_off_stroke_mm": 0.0,
+  "ink_off_paper_mm": 0.0,
+  "coverage_pct": 100.0,
+  "stroke_cov": [
+   100.0,
+   96.2,
+   100.0
+  ],
+  "max": {
+   "speed_all": 0.291,
+   "pen_shift_mm": 0.137,
+   "pen_rot_deg": 0.02,
+   "jmargin_min_neg": -0.578,
+   "paper_shift_mm": 0.0,
+   "force_n": 3.034,
+   "other_n": 0.0,
+   "track_mm": 7.98,
+   "ink_dev_mm": 3.131,
+   "speed_write": 0.036
+  }
+ },
+ "sim_checks": [
+  {
+   "label": "每一笔都写出来了(目标笔画 2 mm 内有墨迹的比例 >= 90%)",
+   "value": "整体 98%,最差的一笔 95%",
+   "ok": true
+  },
+  {
+   "label": "墨迹偏离目标笔画(扣除整体平移):平均 < 1.5 mm、95% < 3 mm",
+   "value": "平均 0.68 mm,95% 1.52 mm,最大 2.01 mm;整个字平移 1.2 mm(已扣除)(同一时刻笔头自己的偏差:平均 0.73,95% 1.58 —— 偏差主要来自手臂跟踪,不是软笔尖被拖歪)",
+   "ok": true
+  },
+  {
+   "label": "笔画中段(落笔后、抬笔前各去掉 0.3 s)笔压在 1–3 N 内的时间 >= 90%",
+   "value": "100%(中段平均 1.74 N,1.05–2.99;含落笔抬笔全程 88%,峰值 2.99)",
+   "ok": true
+  },
+  {
+   "label": "只有笔尖碰纸(笔头、笔杆没蹭到纸和桌面)",
+   "value": "其它接触力最大 0.00 N",
+   "ok": true
+  },
+  {
+   "label": "笔在手里没滑(笔头相对夹爪移动 < 2 mm、转动 < 2°)",
+   "value": "最大 0.16 mm / 0.02°,结束时 0.16 mm / 0.01°(落笔时接触力对抓点的力矩:平均 44.9 mNm、95% 77.5 mNm;力臂平均 30.2 mm)",
+   "ok": true
+  },
+  {
+   "label": "写完后笔还夹在手里、已抬离纸面",
+   "value": "笔尖离纸 92 mm",
+   "ok": true
+  },
+  {
+   "label": "没有触发接触保护",
+   "value": "0 次",
+   "ok": true
+  }
+ ],
+ "sim_success": true
+}

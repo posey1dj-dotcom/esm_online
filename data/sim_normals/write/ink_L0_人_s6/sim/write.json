@@ -1,0 +1,896 @@
+{
+ "probe": null,
+ "task": "用笔在纸上写「人」\n(桌上平放着一支笔 object:pen,纸是 surface:paper。先抓笔、抬起、倾斜到书写姿态,再让笔尖沿路径 write 走完,最后抬起停稳。各步的做法见系统说明「用笔写字的做法」。)",
+ "source": "oracle",
+ "content": {
+  "items": [
+   {
+    "text": "人"
+   }
+  ],
+  "height_m": null,
+  "press_n": null
+ },
+ "height_m": 0.06,
+ "press_n": 2.0,
+ "depth_m": 0.007333333333333334,
+ "k_series": 272.7272727272727,
+ "k_soft_eff": 600.0,
+ "layers": {
+  "soft_k": 600.0,
+  "soft_axis": "z",
+  "trail": false,
+  "trail_yaw_deg": null,
+  "base_yaw_deg": 0.0,
+  "yaw_interval_deg": [
+   -180.0,
+   180.0
+  ],
+  "grasp_flip": 1.0,
+  "lever_ub": 0.02,
+  "mu_grip": null
+ },
+ "cfg": {
+  "height": 0.06,
+  "press": 2.0,
+  "k_nib": 500.0,
+  "grip_force": 40.0,
+  "tilt": 45.0,
+  "v_draw": 0.02,
+  "hover": 0.01,
+  "path_sigma": 0.002,
+  "path_weight": 5.0,
+  "accel": 0.2,
+  "nib_err": 0.0,
+  "z_err": 0.0,
+  "yaw": 0.0,
+  "seed": 6,
+  "max_calls": 40,
+  "video": false,
+  "touch": false,
+  "touch_margin": 0.5,
+  "recipe": "full",
+  "hint": false,
+  "soft_k": 600.0,
+  "soft_axis": "z",
+  "trail": false,
+  "yaw_max": 100.0,
+  "rot_rate": 120.0,
+  "lever_ub": 0.02,
+  "base_yaw_max": 70.0,
+  "trail_auto_deg": 45.0,
+  "mu_grip": null,
+  "probe": false,
+  "probe_below": 0.003,
+  "probe_slow_mm": 3.5,
+  "probe_v_land": 3.0,
+  "probe_force": 0.8,
+  "probe_settle": 1.0,
+  "probe_dmax_mm": 4.0,
+  "probe_gain": null,
+  "probe_rate_mm_s": 3.0,
+  "probe_track_gain": 0.0,
+  "probe_hold_ref": true,
+  "probe_zon_mm": null,
+  "probe_end_dwell": 0.5,
+  "friction_ff": 0.0,
+  "friction_eps": 0.02,
+  "k_trans": null,
+  "d_scale": null,
+  "joint_friction_scale": null,
+  "probe_offset_gate": null,
+  "probe_offset_tau": null,
+  "probe_offset_off": false
+ },
+ "success": true,
+ "claimed_done": true,
+ "calls": 10,
+ "sim_time_s": 27.000000000010015,
+ "checks": [
+  {
+   "label": "每一笔都写出来了(目标笔画 2 mm 内有墨迹的比例 >= 90%)",
+   "value": "整体 96%,最差的一笔 95%",
+   "ok": true
+  },
+  {
+   "label": "墨迹偏离目标笔画(扣除整体平移):平均 < 1.5 mm、95% < 3 mm",
+   "value": "平均 0.59 mm,95% 1.90 mm,最大 2.30 mm;整个字平移 2.4 mm(已扣除)(同一时刻笔头自己的偏差:平均 0.67,95% 2.12 —— 偏差主要来自手臂跟踪,不是软笔尖被拖歪)",
+   "ok": true
+  },
+  {
+   "label": "笔画中段(落笔后、抬笔前各去掉 0.3 s)笔压在 1–3 N 内的时间 >= 90%",
+   "value": "100%(中段平均 2.04 N,1.16–2.95;含落笔抬笔全程 88%,峰值 2.95)",
+   "ok": true
+  },
+  {
+   "label": "只有笔尖碰纸(笔头、笔杆没蹭到纸和桌面)",
+   "value": "其它接触力最大 0.00 N",
+   "ok": true
+  },
+  {
+   "label": "笔在手里没滑(笔头相对夹爪移动 < 2 mm、转动 < 2°)",
+   "value": "最大 0.16 mm / 0.02°,结束时 0.16 mm / 0.01°(落笔时接触力对抓点的力矩:平均 55.1 mNm、95% 82.8 mNm;力臂平均 31.0 mm)",
+   "ok": true
+  },
+  {
+   "label": "写完后笔还夹在手里、已抬离纸面",
+   "value": "笔尖离纸 93 mm",
+   "ok": true
+  },
+  {
+   "label": "没有触发接触保护",
+   "value": "0 次",
+   "ok": true
+  }
+ ],
+ "metrics": {
+  "moment_mean_nm": 0.05514755205478102,
+  "moment_p95_nm": 0.08284449356710927,
+  "lever_mean_mm": 30.952608251874267,
+  "lever_p95_mm": 33.18755996401828,
+  "ink_dev_mean_mm": 0.591812472523805,
+  "ink_dev_p95_mm": 1.9005451747811042,
+  "ink_dev_max_mm": 2.3007417847405174,
+  "coverage_2mm": 0.9565217391304348,
+  "shift_mm": [
+   -0.4543796528197365,
+   2.380595546157082
+  ],
+  "mount_dev_mean_mm": 0.6722745315578096,
+  "mount_dev_p95_mm": 2.117878100284089,
+  "coverage_per_stroke": [
+   0.95,
+   0.9642857142857143
+  ],
+  "press_mean_n": 1.8105484667212504,
+  "press_std_n": 0.6055119927140307,
+  "press_p5_n": 0.43406206651437673,
+  "press_p95_n": 2.68470415153206,
+  "press_max_n": 2.954697120648734,
+  "press_in_1_3_frac": 0.8841761827079935,
+  "press_mid_mean_n": 2.0412147597080694,
+  "press_mid_min_n": 1.1592234043263419,
+  "press_mid_max_n": 2.954697120648734,
+  "press_mid_in_1_3_frac": 1.0,
+  "other_contact_max_n": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "slip_mm_end": 0.1617361440535054,
+  "slip_mm_max": 0.1619163211709517,
+  "slip_deg_end": 0.00862020400495208,
+  "slip_deg_max": 0.020245646624445286,
+  "tilt_deg_writing": 46.77140277360816,
+  "write_time_s": 12.140186067277153,
+  "guard_trips": 0,
+  "touch": null,
+  "pen_dropped": false
+ },
+ "llm_calls": 0,
+ "latency_s": [],
+ "plan_ms_mean": 54.22625302820018,
+ "records": [
+  {
+   "k": 0,
+   "t": 0.0,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "terms": [
+     {
+      "id": "reach",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "base",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "target": [
+       0.45,
+       0.14,
+       0.21200000000000002
+      ],
+      "sigma": 0.004,
+      "weight": 3,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     },
+     {
+      "id": "speed_limit",
+      "level": "tcp_motion",
+      "attr": "speed",
+      "frame": "base",
+      "mode": "upper",
+      "ub": 0.25,
+      "sigma": 0.01,
+      "penalty": "hard"
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      "sigma": 0.03,
+      "weight": 5
+     }
+    ],
+    "done": false,
+    "gripper": {
+     "width": 0.08
+    },
+    "intent": "张爪,到笔上方"
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 4,
+   "path_T": 0.0,
+   "guard": []
+  },
+  {
+   "k": 1,
+   "t": 1.9999999999998905,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "terms": [
+     {
+      "id": "reach",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "base",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "target": [
+       0.45,
+       0.14,
+       0.21200000000000002
+      ],
+      "sigma": 0.004,
+      "weight": 3,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     },
+     {
+      "id": "speed_limit",
+      "level": "tcp_motion",
+      "attr": "speed",
+      "frame": "base",
+      "mode": "upper",
+      "ub": 0.25,
+      "sigma": 0.01,
+      "penalty": "hard"
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      "sigma": 0.03,
+      "weight": 5
+     }
+    ],
+    "done": false,
+    "gripper": {
+     "width": 0.08
+    },
+    "intent": "张爪,到笔上方"
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 2,
+   "path_T": 0.0,
+   "guard": []
+  },
+  {
+   "k": 2,
+   "t": 2.9999999999997806,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "terms": [
+     {
+      "id": "reach",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "base",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "target": [
+       0.45,
+       0.14,
+       0.11200000000000002
+      ],
+      "sigma": 0.004,
+      "weight": 3,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     },
+     {
+      "id": "speed_limit",
+      "level": "tcp_motion",
+      "attr": "speed",
+      "frame": "base",
+      "mode": "upper",
+      "ub": 0.1,
+      "sigma": 0.01,
+      "penalty": "hard"
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      "sigma": 0.03,
+      "weight": 5
+     }
+    ],
+    "done": false,
+    "intent": "下到抓取高度"
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 4,
+   "path_T": 0.0,
+   "guard": []
+  },
+  {
+   "k": 3,
+   "t": 5.000000000000004,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "terms": [
+     {
+      "id": "reach",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "base",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "target": [
+       0.45,
+       0.14,
+       0.11200000000000002
+      ],
+      "sigma": 0.004,
+      "weight": 3,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     },
+     {
+      "id": "speed_limit",
+      "level": "tcp_motion",
+      "attr": "speed",
+      "frame": "base",
+      "mode": "upper",
+      "ub": 0.05,
+      "sigma": 0.01,
+      "penalty": "hard"
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      "sigma": 0.03,
+      "weight": 5
+     }
+    ],
+    "done": false,
+    "gripper": {
+     "width": 0.0,
+     "force": 40.0
+    },
+    "intent": "合爪"
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 2,
+   "path_T": 0.0,
+   "guard": []
+  },
+  {
+   "k": 4,
+   "t": 6.000000000000338,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "terms": [
+     {
+      "id": "reach",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "base",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "target": [
+       0.45,
+       0.14,
+       0.21200000000000002
+      ],
+      "sigma": 0.004,
+      "weight": 3,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     },
+     {
+      "id": "speed_limit",
+      "level": "tcp_motion",
+      "attr": "speed",
+      "frame": "base",
+      "mode": "upper",
+      "ub": 0.15,
+      "sigma": 0.01,
+      "penalty": "hard"
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      "sigma": 0.03,
+      "weight": 5
+     }
+    ],
+    "done": false,
+    "intent": "抬起"
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 4,
+   "path_T": 0.0,
+   "guard": []
+  },
+  {
+   "k": 5,
+   "t": 8.000000000001005,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "terms": [
+     {
+      "id": "reach",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "base",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "target": [
+       0.4500596921095027,
+       0.13994101349890692,
+       0.21195446814493607
+      ],
+      "sigma": 0.004,
+      "weight": 3,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     },
+     {
+      "id": "speed_limit",
+      "level": "tcp_motion",
+      "attr": "speed",
+      "frame": "base",
+      "mode": "upper",
+      "ub": 0.1,
+      "sigma": 0.01,
+      "penalty": "hard"
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       0.9238795325112867,
+       0.0,
+       -0.3826834323650897
+      ],
+      "sigma": 0.03,
+      "weight": 5,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     }
+    ],
+    "done": false,
+    "intent": "倾斜到书写姿态"
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 4,
+   "path_T": 0.0,
+   "guard": []
+  },
+  {
+   "k": 6,
+   "t": 9.999999999999897,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "terms": [
+     {
+      "id": "reach",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "base",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "target": [
+       0.4500596921095027,
+       0.13994101349890692,
+       0.21195446814493607
+      ],
+      "sigma": 0.004,
+      "weight": 3,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     },
+     {
+      "id": "speed_limit",
+      "level": "tcp_motion",
+      "attr": "speed",
+      "frame": "base",
+      "mode": "upper",
+      "ub": 0.1,
+      "sigma": 0.01,
+      "penalty": "hard"
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       0.9238795325112867,
+       0.0,
+       -0.3826834323650897
+      ],
+      "sigma": 0.03,
+      "weight": 5,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     }
+    ],
+    "done": false,
+    "intent": "倾斜到书写姿态"
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 2,
+   "path_T": 0.0,
+   "guard": []
+  },
+  {
+   "k": 7,
+   "t": 10.999999999999343,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "intent": "沿路径写",
+    "done": false,
+    "terms": [
+     {
+      "id": "write",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "surface:paper",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "profile": "path",
+      "path": "write",
+      "point": [
+       0.06373618702197571,
+       2.6970685811222557e-05,
+       0.0029458323345197637
+      ],
+      "sigma": 0.002,
+      "weight": 5.0
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       0.9238795325112867,
+       0.0,
+       -0.3826834323650897
+      ],
+      "sigma": 0.02,
+      "weight": 5
+     },
+     {
+      "id": "lever",
+      "level": "tcp_force",
+      "attr": "grasp_lever",
+      "frame": "surface:paper",
+      "mode": "upper",
+      "ub": 0.02,
+      "point": [
+       0.06373618702197571,
+       2.6970685811222557e-05,
+       0.0029458323345197637
+      ],
+      "mu": 0.4,
+      "sigma": 0.005,
+      "weight": 2
+     }
+    ]
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 26,
+   "path_T": 12.140186067277153,
+   "guard": []
+  },
+  {
+   "k": 8,
+   "t": 24.00000000000635,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "terms": [
+     {
+      "id": "reach",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "base",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "target": [
+       0.4640522791097683,
+       -0.0879741159511385,
+       0.2422747210382607
+      ],
+      "sigma": 0.004,
+      "weight": 3,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     },
+     {
+      "id": "speed_limit",
+      "level": "tcp_motion",
+      "attr": "speed",
+      "frame": "base",
+      "mode": "upper",
+      "ub": 0.15,
+      "sigma": 0.01,
+      "penalty": "hard"
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       0.9238795325112867,
+       0.0,
+       -0.3826834323650897
+      ],
+      "sigma": 0.03,
+      "weight": 5
+     }
+    ],
+    "done": false,
+    "intent": "抬起离开"
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 4,
+   "path_T": 0.0,
+   "guard": []
+  },
+  {
+   "k": 9,
+   "t": 26.000000000008793,
+   "latency_s": 0.0,
+   "error": null,
+   "spec": {
+    "terms": [
+     {
+      "id": "reach",
+      "level": "tcp_motion",
+      "attr": "pos",
+      "frame": "base",
+      "axes": [
+       "x",
+       "y",
+       "z"
+      ],
+      "mode": "target",
+      "target": [
+       0.4640522791097683,
+       -0.0879741159511385,
+       0.2422747210382607
+      ],
+      "sigma": 0.004,
+      "weight": 3,
+      "profile": "ramp_from_current",
+      "t_ramp": 0.4
+     },
+     {
+      "id": "speed_limit",
+      "level": "tcp_motion",
+      "attr": "speed",
+      "frame": "base",
+      "mode": "upper",
+      "ub": 0.15,
+      "sigma": 0.01,
+      "penalty": "hard"
+     },
+     {
+      "id": "ori",
+      "level": "tcp_motion",
+      "attr": "ori",
+      "frame": "base",
+      "axes": [
+       "rx",
+       "ry",
+       "rz"
+      ],
+      "mode": "target",
+      "target": [
+       0.0,
+       0.9238795325112867,
+       0.0,
+       -0.3826834323650897
+      ],
+      "sigma": 0.03,
+      "weight": 5
+     }
+    ],
+    "done": true,
+    "intent": "抬起离开"
+   },
+   "accepted": true,
+   "reason": null,
+   "rejected_terms": [],
+   "warnings": [],
+   "windows": 1,
+   "path_T": 0.0,
+   "guard": []
+  }
+ ]
+}

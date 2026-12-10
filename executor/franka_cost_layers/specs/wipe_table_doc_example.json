@@ -1,0 +1,104 @@
+{
+ "window_ms": 500,
+ "intent": "保持 8N 压力沿桌面 x 方向擦拭",
+ "terms": [
+  {
+   "id": "press",
+   "level": "tcp_force",
+   "attr": "force",
+   "frame": "surface:table",
+   "axes": [
+    "z"
+   ],
+   "mode": "target+range",
+   "target": 8,
+   "lb": 5,
+   "ub": 12,
+   "sigma": 2,
+   "weight": 3,
+   "profile": "ramp_from_current",
+   "t_ramp": 0.2
+  },
+  {
+   "id": "wipe_x",
+   "level": "tcp_motion",
+   "attr": "lin_vel",
+   "frame": "surface:table",
+   "axes": [
+    "x"
+   ],
+   "mode": "target",
+   "target": 0.05,
+   "sigma": 0.01,
+   "weight": 2,
+   "profile": "ramp_from_current",
+   "t_ramp": 0.15
+  },
+  {
+   "id": "no_drift_y",
+   "level": "tcp_motion",
+   "attr": "lin_vel",
+   "frame": "surface:table",
+   "axes": [
+    "y"
+   ],
+   "mode": "range",
+   "lb": -0.005,
+   "ub": 0.005,
+   "sigma": 0.005
+  },
+  {
+   "id": "tool_down",
+   "level": "tcp_motion",
+   "attr": "ori_cone",
+   "frame": "surface:table",
+   "ref_axis": [
+    0,
+    0,
+    -1
+   ],
+   "tool_axis": [
+    0,
+    0,
+    1
+   ],
+   "mode": "upper",
+   "ub": 0.17,
+   "sigma": 0.05
+  },
+  {
+   "id": "stay_on_table",
+   "level": "tcp_motion",
+   "attr": "pos",
+   "frame": "surface:table",
+   "axes": [
+    "x",
+    "y"
+   ],
+   "mode": "range",
+   "lb": [
+    0.05,
+    0.05
+   ],
+   "ub": [
+    0.55,
+    0.35
+   ],
+   "sigma": 0.01,
+   "penalty": "hard"
+  },
+  {
+   "id": "elbow_pref",
+   "level": "joint",
+   "attr": "q",
+   "joints": [
+    4
+   ],
+   "mode": "range",
+   "lb": -2.4,
+   "ub": -1.2,
+   "sigma": 0.1,
+   "priority": "preference"
+  }
+ ]
+}

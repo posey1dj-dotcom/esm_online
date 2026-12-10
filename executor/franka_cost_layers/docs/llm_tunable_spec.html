@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>大模型可调的代价规格</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* 布局:单栏参考页。顶部一行说明「菜单 → 真机可写 → 实际用过」的收窄,下面依次是 菜单表、每一项的旋钮、损失之外的输出、调不了的部分、一次真机任务的实际取值。 */
+:root {
+  --bg: #f3f6f8; --surface: #ffffff; --ink: #15202b; --muted: #566573; --line: #d5dde4; --band: #e9eef2;
+  --accent: #0b6a8c; --accent-soft: #dbeef5;
+  --ok: #1c7448; --ok-bg: #dff2e7; --part: #8a5a00; --part-bg: #fbecc9; --no: #a8352a; --no-bg: #f8dedb; --idle: #5d6b78; --idle-bg: #e6ebef;
+  --sans: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151b; --surface: #171f27; --ink: #e5ecf2; --muted: #95a5b4; --line: #2a3743; --band: #1e2832;
+    --accent: #62c3e2; --accent-soft: #143543;
+    --ok: #6fd6a2; --ok-bg: #153527; --part: #f0b860; --part-bg: #3a2c10; --no: #f19186; --no-bg: #3d1c19; --idle: #9aa8b5; --idle-bg: #232e39;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #171f27; --ink: #e5ecf2; --muted: #95a5b4; --line: #2a3743; --band: #1e2832;
+  --accent: #62c3e2; --accent-soft: #143543;
+  --ok: #6fd6a2; --ok-bg: #153527; --part: #f0b860; --part-bg: #3a2c10; --no: #f19186; --no-bg: #3d1c19; --idle: #9aa8b5; --idle-bg: #232e39;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.65; }
+.page { max-width: 1080px; margin-inline: auto; padding-inline: 20px; padding-block: 36px 64px; display: flex; flex-direction: column; gap: 40px; }
+header { display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 1.7rem; line-height: 1.25; font-weight: 600; margin: 0; text-wrap: balance; }
+.lede { margin: 0; max-width: 46em; color: var(--muted); }
+h2 { font-size: 1.12rem; font-weight: 600; margin: 0; text-wrap: balance; }
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.note { margin: 0; color: var(--muted); max-width: 52em; }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+
+/* 收窄的三步 */
+.funnel { display: flex; flex-wrap: wrap; gap: 10px 0; align-items: stretch; margin: 0; padding: 0; list-style: none; }
+.funnel li { display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 0; }
+.funnel li + li { padding-left: 18px; border-left: 1px solid var(--line); }
+.funnel b { font-size: 1.9rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.funnel span { color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+.funnel span strong { display: block; color: var(--ink); font-weight: 500; }
+
+/* 表格 */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+thead th { font-weight: 500; color: var(--muted); font-size: 0.82rem; letter-spacing: 0.04em; white-space: nowrap; background: var(--band); }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+tbody + tbody tr:first-child th.group { border-top: 1px solid var(--line); }
+th.group { background: var(--band); font-weight: 600; font-size: 0.86rem; padding-block: 6px; }
+th.group small { font-weight: 400; color: var(--muted); margin-left: 8px; }
+td.q { white-space: nowrap; }
+td.q code { font-weight: 500; font-size: 0.95em; }
+td.unit { color: var(--muted); white-space: nowrap; font-family: var(--mono); font-size: 0.85em; }
+td.num, th.num { font-variant-numeric: tabular-nums; }
+.sub { display: block; color: var(--muted); font-size: 0.88em; }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 500; white-space: nowrap; line-height: 1.7; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); }
+.chip.part { color: var(--part); background: var(--part-bg); }
+.chip.no { color: var(--no); background: var(--no-bg); }
+.chip.idle { color: var(--idle); background: var(--idle-bg); }
+
+/* 筛选 */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { font: inherit; font-size: 0.88rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 示例代码 */
+pre { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.6; }
+pre .k { color: var(--accent); }
+pre .c { color: var(--muted); }
+
+/* 两栏:调不了的部分 */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+.cols > div { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.cols h3 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+.cols ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+.cols li { font-size: 0.92rem; }
+
+/* 阶段表 */
+.stage td, .stage th { white-space: nowrap; }
+.stage td.empty { color: var(--muted); }
+.stage tr.hl td, .stage tr.hl th { background: var(--accent-soft); }
+.stage th[scope="row"] { font-weight: 500; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<div class="page">
+  <header>
+    <h1>大模型可调的代价规格</h1>
+    <p class="lede">真机流程里，Gemini 每次调用输出一份规格，里面是若干条损失项。这一页列出它能调什么、调不了什么，以及它在一次真机任务里实际调了什么。</p>
+    <ul class="funnel" aria-label="可调范围的收窄">
+      <li><b>11</b><span><strong>菜单里的物理量</strong>提示词告诉它可以约束的量</span></li>
+      <li><b>9</b><span><strong>真机上可以写</strong>其中 3 种只能写范围，不能当目标</span></li>
+      <li><b>3</b><span><strong>真机上实际用过</strong>位置、姿态、速度，写成 5 种约束</span></li>
+    </ul>
+  </header>
+
+  <section aria-labelledby="h-menu">
+    <h2 id="h-menu">它可以约束哪些量</h2>
+    <div class="filters" role="group" aria-label="筛选菜单">
+      <button type="button" id="f-all" data-f="all" aria-pressed="true">全部 11 种</button>
+      <button type="button" id="f-real" data-f="real" aria-pressed="false">真机可写</button>
+      <button type="button" id="f-used" data-f="used" aria-pressed="false">真机用过</button>
+    </div>
+    <div class="scroll">
+      <table id="menu">
+        <thead><tr><th>量</th><th>含义</th><th>单位</th><th>真机上</th><th>真机上用过</th><th>仿真里用过</th></tr></thead>
+        <tbody>
+          <tr><th class="group" colspan="6" scope="rowgroup">L1 关节层<small>另需指定关节编号 1–7</small></th></tr>
+          <tr data-real="1" data-used="0"><td class="q"><code>q</code></td><td>关节角</td><td class="unit">rad</td><td><span class="chip ok">可写</span></td><td><span class="chip idle">没有</span></td><td>目标、硬范围</td></tr>
+          <tr data-real="1" data-used="0"><td class="q"><code>dq</code></td><td>关节速度</td><td class="unit">rad/s</td><td><span class="chip part">只能写范围</span></td><td><span class="chip idle">没有</span></td><td>没有</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th class="group" colspan="6" scope="rowgroup">L2 末端运动层<small>另需指定坐标系；向量类还要选分量</small></th></tr>
+          <tr data-real="1" data-used="1"><td class="q"><code>pos</code></td><td>末端位置，可只选 x / y / z 中的几个</td><td class="unit">m</td><td><span class="chip ok">可写</span><span class="sub">目标必须在工作盒子里</span></td><td><span class="chip ok">用过</span><span class="sub">位置目标、高度硬范围</span></td><td>目标、硬范围</td></tr>
+          <tr data-real="1" data-used="0"><td class="q"><code>pos_ball</code></td><td>末端到某一点的距离上限</td><td class="unit">m</td><td><span class="chip ok">可写</span></td><td><span class="chip idle">没有</span></td><td>没有</td></tr>
+          <tr data-real="1" data-used="1"><td class="q"><code>ori</code></td><td>末端姿态</td><td class="unit">rad</td><td><span class="chip ok">可写</span><span class="sub">提示词要求只写“保持起始姿态”</span></td><td><span class="chip ok">用过</span><span class="sub">姿态目标、姿态硬范围</span></td><td>目标、硬范围</td></tr>
+          <tr data-real="1" data-used="0"><td class="q"><code>ori_cone</code></td><td>工具轴与某个方向的夹角上限</td><td class="unit">rad</td><td><span class="chip ok">可写</span></td><td><span class="chip idle">没有</span><span class="sub">脚本自己加了一条</span></td><td>没有</td></tr>
+          <tr data-real="1" data-used="0"><td class="q"><code>lin_vel</code></td><td>末端线速度的分量</td><td class="unit">m/s</td><td><span class="chip part">只能写范围</span></td><td><span class="chip idle">没有</span></td><td>目标</td></tr>
+          <tr data-real="1" data-used="0"><td class="q"><code>ang_vel</code></td><td>末端角速度的分量</td><td class="unit">rad/s</td><td><span class="chip part">只能写范围</span></td><td><span class="chip idle">没有</span></td><td>没有</td></tr>
+          <tr data-real="1" data-used="1"><td class="q"><code>speed</code></td><td>末端速度大小的上限</td><td class="unit">m/s</td><td><span class="chip ok">可写</span></td><td><span class="chip ok">用过</span><span class="sub">速度硬上限</span></td><td>硬上限</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th class="group" colspan="6" scope="rowgroup">L3 末端力层<small>坐标系只能是某个表面或工具</small></th></tr>
+          <tr data-real="0" data-used="0"><td class="q"><code>force</code></td><td>末端对表面的压力、摩擦力</td><td class="unit">N</td><td><span class="chip no">整份被拒</span></td><td><span class="chip idle">–</span></td><td>目标、硬上限</td></tr>
+          <tr data-real="0" data-used="0"><td class="q"><code>force_norm</code></td><td>接触力大小的上限，碰到就停</td><td class="unit">N</td><td><span class="chip no">整份被拒</span></td><td><span class="chip idle">–</span></td><td>硬上限</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">速度类在真机上不能当目标，是因为大模型约 5 秒才更新一次规格，用速度驱动会停不下来。力的两项被拒，是因为真机的力控还没做触碰标定。</p>
+  </section>
+
+  <section aria-labelledby="h-knobs">
+    <h2 id="h-knobs">每一项上它能调的字段</h2>
+    <p class="note">一条损失项是下面这样的一段 JSON。单项代价 = 档位 × <code>weight</code> × (偏差 / <code>sigma</code>)²，对未来 0.5 秒求和。标成 <code>hard</code> 的项不参与加权，单独一层、严格优先。</p>
+    <pre><span class="c">// 真机上贴桌面平移那一步，它写的两项</span>
+{<span class="k">"id"</span>: "move_marker_y", <span class="k">"level"</span>: "tcp_motion", <span class="k">"attr"</span>: "pos", <span class="k">"frame"</span>: "object:marker", <span class="k">"axes"</span>: ["x","y","z"],
+ <span class="k">"mode"</span>: "target", <span class="k">"target"</span>: [0.0, -0.05, 0.0], <span class="k">"sigma"</span>: 0.005, <span class="k">"weight"</span>: 3, <span class="k">"profile"</span>: "ramp_from_current"}
+
+{<span class="k">"id"</span>: "height_tolerance", <span class="k">"level"</span>: "tcp_motion", <span class="k">"attr"</span>: "pos", <span class="k">"frame"</span>: "object:marker", <span class="k">"axes"</span>: ["z"],
+ <span class="k">"mode"</span>: "range", <span class="k">"lb"</span>: [-0.003], <span class="k">"ub"</span>: [0.003], <span class="k">"sigma"</span>: 0.001, <span class="k">"penalty"</span>: "hard"}</pre>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>字段</th><th>可选的值</th><th>不写时</th><th>真机上它实际写的</th></tr></thead>
+        <tbody>
+          <tr><td class="q"><code>mode</code></td><td>target 靠近目标 · range 落在区间内 · upper 不超过上界 · lower 不低于下界</td><td>必填</td><td>位置、姿态用 target；限制类用 range 和 upper</td></tr>
+          <tr><td class="q"><code>target</code> <code>lb</code> <code>ub</code></td><td>数或数组，个数与选中的分量一致</td><td>按 mode 必填</td><td class="num">每个阶段换一个位置目标；速度上界 0.02–0.09 m/s；高度 ±0.003 m；姿态 ±0.02 rad</td></tr>
+          <tr><td class="q"><code>sigma</code></td><td>大于 0，和被约束的量同单位</td><td>必填</td><td class="num">位置 0.005 m · 姿态 0.02 rad · 速度 0.01 m/s · 高度范围 0.001 m</td></tr>
+          <tr><td class="q"><code>weight</code></td><td class="num">0.1 – 10</td><td class="num">1</td><td class="num">位置 3，偶尔 5 · 姿态 4 · 硬约束不写</td></tr>
+          <tr><td class="q"><code>priority</code></td><td>task（×10）· preference（×1）</td><td>task</td><td>从来不写</td></tr>
+          <tr><td class="q"><code>penalty</code></td><td>quadratic · hard（只能用在区间类上）</td><td>quadratic</td><td>目标项 quadratic；范围和上界全部 hard</td></tr>
+          <tr><td class="q"><code>profile</code> <code>t_ramp</code></td><td>hold 立刻生效 · ramp_from_current 从当前值平滑过渡，0.1–0.4 s</td><td>hold，0.15 s</td><td>远距离移动用 ramp_from_current、0.3 s；原地保持用 hold</td></tr>
+          <tr><td class="q"><code>frame</code></td><td>base · start · start_tool · tool · object:名字 · surface:名字</td><td>L2、L3 必填</td><td>位置全用 object:marker；姿态全用 start_tool；速度用 base</td></tr>
+          <tr><td class="q"><code>axes</code> <code>joints</code></td><td>x y z 或 rx ry rz 的子集；关节 1–7</td><td>向量类必填</td><td>位置三个分量全选；高度范围只选 z</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">权重和尺度它几乎每次都照抄提示词里的建议值。它表达“这个更重要”的方式是加硬约束，不是调 <code>weight</code>。</p>
+  </section>
+
+  <section aria-labelledby="h-other">
+    <h2 id="h-other">损失之外它还输出什么</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>字段</th><th>内容</th><th>脚本怎么处理</th></tr></thead>
+        <tbody>
+          <tr><td class="q"><code>gripper</code></td><td>目标开度 0–0.08 m，可带夹持力</td><td>不进损失。手臂停稳才执行；夹着东西时只有落回桌面才允许张开</td></tr>
+          <tr><td class="q"><code>done</code></td><td>true 或 false</td><td>它认为任务完成。脚本按验收条件用实测数据核对，不通过就驳回并告诉它差在哪</td></tr>
+          <tr><td class="q"><code>memo</code></td><td>一段文字</td><td>原样带给下一次调用。它没有记忆，任务分几步、做到第几步都记在这里</td></tr>
+          <tr><td class="q"><code>intent</code></td><td>一句话</td><td>只用于显示和记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fixed">
+    <h2 id="h-fixed">它调不了的部分</h2>
+    <div class="cols">
+      <div>
+        <h3>脚本每个窗口追加的 3 项</h3>
+        <ul>
+          <li>工具轴偏离竖直不超过 0.08 rad，硬约束</li>
+          <li>限速随高度变：离桌 23 cm 以上 10 cm/s，11 cm 以下 3 cm/s，硬约束</li>
+          <li>第 3 关节尽量靠近 0，弱偏好</li>
+        </ul>
+      </div>
+      <div>
+        <h3>规划器固定自带的 7 项</h3>
+        <ul>
+          <li>硬约束：关节限位、关节速度、关节加速度、工作盒子、末端速度上限</li>
+          <li>软项：可操作度下限、相邻两步转速变化要小</li>
+        </ul>
+      </div>
+      <div>
+        <h3>写死的结构</h3>
+        <ul>
+          <li>档位倍数：task 10，preference 1</li>
+          <li>三层优先级：固定硬项 &gt; 规格硬项 &gt; 其余</li>
+          <li>规划周期 20 ms，预测 0.5 s，每次 512 条候选</li>
+        </ul>
+      </div>
+      <div>
+        <h3>真机上会被整份拒绝的写法</h3>
+        <ul>
+          <li>任何力的项</li>
+          <li>用线速度、角速度、关节速度当目标</li>
+          <li>位置目标落在工作盒子外面</li>
+          <li>任务不许抬离桌面时，夹着物体把高度目标写高</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-stage">
+    <h2 id="h-stage">一次真机任务里它实际怎么调</h2>
+    <p class="note">任务是夹住马克笔、贴着桌面向 −y 平移 5 cm。坐标相对笔的中心，单位米。从第 2 次起每份规格都带“姿态目标”和“姿态硬范围 ±0.02 rad”，表里省略。</p>
+    <div class="scroll">
+      <table class="stage">
+        <thead><tr><th>阶段</th><th>调用</th><th>位置目标</th><th>速度硬上限</th><th>高度硬范围</th><th>夹爪</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">到笔正上方</th><td class="num">1</td><td class="mono num">[0, 0, 0.05]</td><td class="empty">没写</td><td class="empty">–</td><td class="empty">–</td></tr>
+          <tr><th scope="row">继续靠近</th><td class="num">2</td><td class="mono num">[0, 0, 0.05]</td><td class="num">0.09 m/s</td><td class="empty">–</td><td class="empty">–</td></tr>
+          <tr><th scope="row">在上方停稳</th><td class="num">3</td><td class="mono num">[0, 0, 0.05]</td><td class="num">0.03 m/s</td><td class="empty">–</td><td class="empty">–</td></tr>
+          <tr><th scope="row">下到笔的中心</th><td class="num">4</td><td class="mono num">[0, 0, 0]</td><td class="num">0.03 m/s</td><td class="empty">–</td><td class="empty">–</td></tr>
+          <tr><th scope="row">夹住</th><td class="num">5</td><td class="mono num">[0, 0, 0]</td><td class="num">0.03 m/s</td><td class="empty">–</td><td>合</td></tr>
+          <tr class="hl"><th scope="row">贴桌面平移</th><td class="num">6–8</td><td class="mono num">[0, −0.05, 0]</td><td class="num">0.02 m/s</td><td class="num">±0.003 m</td><td class="empty">–</td></tr>
+          <tr><th scope="row">松开</th><td class="num">9</td><td class="mono num">[0, −0.05, 0]</td><td class="num">0.02 m/s</td><td class="empty">–</td><td>张开</td></tr>
+          <tr><th scope="row">抬起</th><td class="num">10–12</td><td class="mono num">[0, −0.05, 0.15]</td><td class="num">0.08 m/s</td><td class="empty">–</td><td class="empty">–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">每个阶段它只换一个位置目标，这是驱动运动的唯一一项；速度上限跟着阶段调；高度范围只在夹着笔平移时出现，松开后就去掉。12 次调用里一共写了 49 条损失项。</p>
+  </section>
+
+  <footer>数据来自真机运行 20261003_151402_llm_real（2026-10-03，Gemini flash-lite，12 次调用，64 秒）和提示词 system_prompt.txt。“仿真里用过”一列统计的是此前仿真里 525 份规格。</footer>
+</div>
+
+<script>
+(function () {
+  var buttons = document.querySelectorAll('.filters button');
+  var bodies = document.querySelectorAll('#menu tbody');
+  function apply(f) {
+    bodies.forEach(function (tb) {
+      var shown = 0;
+      tb.querySelectorAll('tr[data-real]').forEach(function (tr) {
+        var ok = f === 'all' || (f === 'real' && tr.dataset.real === '1') || (f === 'used' && tr.dataset.used === '1');
+        tr.hidden = !ok;
+        if (ok) shown += 1;
+      });
+      tb.hidden = shown === 0;
+    });
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === f ? 'true' : 'false'); });
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { apply(b.dataset.f); }); });
+})();
+</script>
+
+</body>
+</html>

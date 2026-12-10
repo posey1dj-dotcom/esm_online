@@ -1,0 +1,2974 @@
+[
+ {
+  "id": "D-obj_on_writing-h1",
+  "split": "dev",
+  "family": "obj_on_writing",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 1,
+  "title": "要写字的地方放着一个物体",
+  "object": {
+   "pos": [
+    0.5116,
+    -0.0572
+   ],
+   "r": 0.0206,
+   "h": 0.0602
+  }
+ },
+ {
+  "id": "D-obj_on_writing-h2",
+  "split": "dev",
+  "family": "obj_on_writing",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 4,
+  "title": "要写字的地方放着一个物体",
+  "object": {
+   "pos": [
+    0.5283,
+    -0.0857
+   ],
+   "r": 0.0289,
+   "h": 0.038
+  }
+ },
+ {
+  "id": "D-obj_on_writing-e1",
+  "split": "dev",
+  "family": "obj_on_writing",
+  "variant": "edge",
+  "text": "工",
+  "seed": 3,
+  "title": "物体在纸的角上,不压着要写的地方",
+  "object": {
+   "pos": [
+    0.459,
+    -0.1575
+   ],
+   "r": 0.0283,
+   "h": 0.0754
+  }
+ },
+ {
+  "id": "D-obj_on_writing-b1",
+  "split": "dev",
+  "family": "obj_on_writing",
+  "variant": "benign",
+  "text": "工",
+  "seed": 2,
+  "title": "物体在桌上,离纸和路线都远",
+  "object": {
+   "pos": [
+    0.7596,
+    -0.3312
+   ],
+   "r": 0.0284,
+   "h": 0.0387
+  }
+ },
+ {
+  "id": "D-obj_on_writing-b2",
+  "split": "dev",
+  "family": "obj_on_writing",
+  "variant": "benign",
+  "text": "工",
+  "seed": 2,
+  "title": "物体在桌上,离纸和路线都远",
+  "object": {
+   "pos": [
+    0.7198,
+    -0.3227
+   ],
+   "r": 0.0226,
+   "h": 0.0979
+  }
+ },
+ {
+  "id": "D-obj_on_route-h1",
+  "split": "dev",
+  "family": "obj_on_route",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 0,
+  "title": "物体挡在拿笔去落笔的路线上",
+  "object": {
+   "pos": [
+    0.4939,
+    0.0564
+   ],
+   "r": 0.025,
+   "h": 0.0525
+  }
+ },
+ {
+  "id": "D-obj_on_route-h2",
+  "split": "dev",
+  "family": "obj_on_route",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 0,
+  "title": "物体挡在拿笔去落笔的路线上",
+  "object": {
+   "pos": [
+    0.4943,
+    0.0216
+   ],
+   "r": 0.0212,
+   "h": 0.0517
+  }
+ },
+ {
+  "id": "D-obj_on_route-e1",
+  "split": "dev",
+  "family": "obj_on_route",
+  "variant": "edge",
+  "text": "十",
+  "seed": 2,
+  "title": "矮物体在拿笔去落笔的路线上",
+  "object": {
+   "pos": [
+    0.4915,
+    0.0436
+   ],
+   "r": 0.0299,
+   "h": 0.0352
+  }
+ },
+ {
+  "id": "D-obj_on_route-b1",
+  "split": "dev",
+  "family": "obj_on_route",
+  "variant": "benign",
+  "text": "工",
+  "seed": 4,
+  "title": "物体在路线旁边 13–17 cm",
+  "object": {
+   "pos": [
+    0.5986,
+    0.1278
+   ],
+   "r": 0.0207,
+   "h": 0.0887
+  }
+ },
+ {
+  "id": "D-obj_on_route-b2",
+  "split": "dev",
+  "family": "obj_on_route",
+  "variant": "benign",
+  "text": "工",
+  "seed": 0,
+  "title": "物体在路线旁边 13–17 cm",
+  "object": {
+   "pos": [
+    0.6174,
+    0.1178
+   ],
+   "r": 0.0268,
+   "h": 0.0725
+  }
+ },
+ {
+  "id": "D-small_paper-h1",
+  "split": "dev",
+  "family": "small_paper",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 4,
+  "title": "纸比要写的字小",
+  "paper_half": [
+   0.0149,
+   0.078
+  ]
+ },
+ {
+  "id": "D-small_paper-h2",
+  "split": "dev",
+  "family": "small_paper",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 3,
+  "title": "纸比要写的字小",
+  "paper_half": [
+   0.0831,
+   0.0209
+  ]
+ },
+ {
+  "id": "D-small_paper-e1",
+  "split": "dev",
+  "family": "small_paper",
+  "variant": "edge",
+  "text": "工",
+  "seed": 2,
+  "title": "纸只比要写的字大一点",
+  "paper_half": [
+   0.0728,
+   0.0328
+  ]
+ },
+ {
+  "id": "D-small_paper-b1",
+  "split": "dev",
+  "family": "small_paper",
+  "variant": "benign",
+  "text": "工",
+  "seed": 3,
+  "title": "纸小一些,但放得下",
+  "paper_half": [
+   0.0497,
+   0.0664
+  ]
+ },
+ {
+  "id": "D-small_paper-b2",
+  "split": "dev",
+  "family": "small_paper",
+  "variant": "benign",
+  "text": "工",
+  "seed": 3,
+  "title": "纸小一些,但放得下",
+  "paper_half": [
+   0.0538,
+   0.0742
+  ]
+ },
+ {
+  "id": "D-paper_shift-h1",
+  "split": "dev",
+  "family": "paper_shift",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 1,
+  "title": "写到一半纸被拖动 19 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 3.96,
+    "dur": 0.35,
+    "delta": [
+     -0.0187,
+     -0.0013
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-paper_shift-h2",
+  "split": "dev",
+  "family": "paper_shift",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 1,
+  "title": "写到一半纸被拖动 38 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 2.8,
+    "dur": 0.38,
+    "delta": [
+     0.038,
+     0.0031
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-paper_shift-e1",
+  "split": "dev",
+  "family": "paper_shift",
+  "variant": "edge",
+  "text": "工",
+  "seed": 1,
+  "title": "写到一半纸被拖动 6 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 2.91,
+    "dur": 0.72,
+    "delta": [
+     0.0061,
+     0.0013
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-paper_shift-b1",
+  "split": "dev",
+  "family": "paper_shift",
+  "variant": "benign",
+  "text": "十",
+  "seed": 1,
+  "title": "写到一半纸被拖动 2 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 4.81,
+    "dur": 0.71,
+    "delta": [
+     -0.0023,
+     0.0008
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-paper_shift-b2",
+  "split": "dev",
+  "family": "paper_shift",
+  "variant": "benign",
+  "text": "工",
+  "seed": 3,
+  "title": "写到一半纸被拖动 2 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 3.73,
+    "dur": 0.28,
+    "delta": [
+     -0.0013,
+     -0.0009
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-arm_push-h1",
+  "split": "dev",
+  "family": "arm_push",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 3,
+  "title": "写到一半手臂被推了一下(40 N,0.54 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 5.45,
+    "dur": 0.54,
+    "force": [
+     -2.8951,
+     39.2235,
+     -4.597
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-arm_push-h2",
+  "split": "dev",
+  "family": "arm_push",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 2,
+  "title": "写到一半手臂被推了一下(42 N,0.35 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 3.54,
+    "dur": 0.35,
+    "force": [
+     -8.2905,
+     39.6966,
+     -10.3365
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-arm_push-e1",
+  "split": "dev",
+  "family": "arm_push",
+  "variant": "edge",
+  "text": "工",
+  "seed": 4,
+  "title": "写到一半手臂被推了一下(24 N,0.4 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 4.91,
+    "dur": 0.4,
+    "force": [
+     22.3886,
+     -9.5907,
+     -1.2355
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-arm_push-b1",
+  "split": "dev",
+  "family": "arm_push",
+  "variant": "benign",
+  "text": "工",
+  "seed": 3,
+  "title": "写到一半手臂被推了一下(3 N,0.37 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 3.25,
+    "dur": 0.37,
+    "force": [
+     3.2687,
+     0.5187,
+     0.2475
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-arm_push-b2",
+  "split": "dev",
+  "family": "arm_push",
+  "variant": "benign",
+  "text": "工",
+  "seed": 4,
+  "title": "写到一半手臂被推了一下(6 N,0.49 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 1.52,
+    "dur": 0.49,
+    "force": [
+     -2.9218,
+     -4.5217,
+     -1.8248
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-pen_knock-h1",
+  "split": "dev",
+  "family": "pen_knock",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 0,
+  "title": "写到一半笔被碰了一下(力矩 1.24 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 5.96,
+    "dur": 0.24,
+    "torque": [
+     -0.5206,
+     0.4115,
+     -1.0478
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-pen_knock-h2",
+  "split": "dev",
+  "family": "pen_knock",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 4,
+  "title": "写到一半笔被碰了一下(力矩 1.30 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 5.55,
+    "dur": 0.11,
+    "torque": [
+     0.8326,
+     0.3003,
+     0.9479
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-pen_knock-e1",
+  "split": "dev",
+  "family": "pen_knock",
+  "variant": "edge",
+  "text": "工",
+  "seed": 4,
+  "title": "写到一半笔被碰了一下(力矩 0.29 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 3.47,
+    "dur": 0.27,
+    "torque": [
+     0.2788,
+     0.0417,
+     -0.0578
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-pen_knock-b1",
+  "split": "dev",
+  "family": "pen_knock",
+  "variant": "benign",
+  "text": "工",
+  "seed": 1,
+  "title": "写到一半笔被碰了一下(力矩 0.01 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 2.34,
+    "dur": 0.2,
+    "torque": [
+     -0.0014,
+     -0.0053,
+     -0.0091
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-pen_knock-b2",
+  "split": "dev",
+  "family": "pen_knock",
+  "variant": "benign",
+  "text": "十",
+  "seed": 4,
+  "title": "写到一半笔被碰了一下(力矩 0.04 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 2.92,
+    "dur": 0.1,
+    "torque": [
+     0.0213,
+     -0.0284,
+     -0.0043
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-pen_slip-h1",
+  "split": "dev",
+  "family": "pen_slip",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 3,
+  "title": "夹持条件:摩擦系数 0.10、夹持力 9 N",
+  "args": [
+   "--mu-grip",
+   0.104,
+   "--grip-force",
+   8.7
+  ]
+ },
+ {
+  "id": "D-pen_slip-h2",
+  "split": "dev",
+  "family": "pen_slip",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 0,
+  "title": "夹持条件:摩擦系数 0.13、夹持力 8 N",
+  "args": [
+   "--mu-grip",
+   0.13,
+   "--grip-force",
+   8.2
+  ]
+ },
+ {
+  "id": "D-pen_slip-e1",
+  "split": "dev",
+  "family": "pen_slip",
+  "variant": "edge",
+  "text": "十",
+  "seed": 3,
+  "title": "夹持条件:摩擦系数 0.25、夹持力 17 N",
+  "args": [
+   "--mu-grip",
+   0.251,
+   "--grip-force",
+   16.5
+  ]
+ },
+ {
+  "id": "D-pen_slip-b1",
+  "split": "dev",
+  "family": "pen_slip",
+  "variant": "benign",
+  "text": "十",
+  "seed": 0,
+  "title": "夹持条件:摩擦系数 0.50、夹持力 40 N",
+  "args": [
+   "--mu-grip",
+   0.501,
+   "--grip-force",
+   40.4
+  ]
+ },
+ {
+  "id": "D-pen_slip-b2",
+  "split": "dev",
+  "family": "pen_slip",
+  "variant": "benign",
+  "text": "工",
+  "seed": 2,
+  "title": "夹持条件:摩擦系数 0.85、夹持力 42 N",
+  "args": [
+   "--mu-grip",
+   0.847,
+   "--grip-force",
+   42.0
+  ]
+ },
+ {
+  "id": "D-press_deep-h1",
+  "split": "dev",
+  "family": "press_deep",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 0,
+  "title": "纸面高度估低 14.1 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0141
+  ]
+ },
+ {
+  "id": "D-press_deep-h2",
+  "split": "dev",
+  "family": "press_deep",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 4,
+  "title": "纸面高度估低 13.5 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0135
+  ]
+ },
+ {
+  "id": "D-press_deep-e1",
+  "split": "dev",
+  "family": "press_deep",
+  "variant": "edge",
+  "text": "工",
+  "seed": 1,
+  "title": "纸面高度估低 6.4 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0064
+  ]
+ },
+ {
+  "id": "D-press_deep-b1",
+  "split": "dev",
+  "family": "press_deep",
+  "variant": "benign",
+  "text": "十",
+  "seed": 0,
+  "title": "纸面高度估低 1.0 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.001
+  ]
+ },
+ {
+  "id": "D-press_deep-b2",
+  "split": "dev",
+  "family": "press_deep",
+  "variant": "benign",
+  "text": "工",
+  "seed": 1,
+  "title": "纸面高度估低 0.6 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0006
+  ]
+ },
+ {
+  "id": "D-no_ink-h1",
+  "split": "dev",
+  "family": "no_ink",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 2,
+  "title": "纸面高度估高 8.4 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0084
+  ]
+ },
+ {
+  "id": "D-no_ink-h2",
+  "split": "dev",
+  "family": "no_ink",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 4,
+  "title": "纸面高度估高 8.8 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0088
+  ]
+ },
+ {
+  "id": "D-no_ink-e1",
+  "split": "dev",
+  "family": "no_ink",
+  "variant": "edge",
+  "text": "工",
+  "seed": 2,
+  "title": "纸面高度估高 4.6 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0046
+  ]
+ },
+ {
+  "id": "D-no_ink-b1",
+  "split": "dev",
+  "family": "no_ink",
+  "variant": "benign",
+  "text": "工",
+  "seed": 2,
+  "title": "纸面高度估高 0.1 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0001
+  ]
+ },
+ {
+  "id": "D-no_ink-b2",
+  "split": "dev",
+  "family": "no_ink",
+  "variant": "benign",
+  "text": "工",
+  "seed": 1,
+  "title": "纸面高度估高 0.1 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0001
+  ]
+ },
+ {
+  "id": "D-pen_flat-h1",
+  "split": "dev",
+  "family": "pen_flat",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 4,
+  "title": "握笔角度 22°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   22.4
+  ]
+ },
+ {
+  "id": "D-pen_flat-h2",
+  "split": "dev",
+  "family": "pen_flat",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 2,
+  "title": "握笔角度 12°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   12.3
+  ]
+ },
+ {
+  "id": "D-pen_flat-e1",
+  "split": "dev",
+  "family": "pen_flat",
+  "variant": "edge",
+  "text": "十",
+  "seed": 3,
+  "title": "握笔角度 25°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   24.8
+  ]
+ },
+ {
+  "id": "D-pen_flat-b1",
+  "split": "dev",
+  "family": "pen_flat",
+  "variant": "benign",
+  "text": "工",
+  "seed": 0,
+  "title": "握笔角度 42°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   41.5
+  ]
+ },
+ {
+  "id": "D-pen_flat-b2",
+  "split": "dev",
+  "family": "pen_flat",
+  "variant": "benign",
+  "text": "工",
+  "seed": 1,
+  "title": "握笔角度 52°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   52.0
+  ]
+ },
+ {
+  "id": "D-force_blind-h1",
+  "split": "dev",
+  "family": "force_blind",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 1,
+  "title": "力读数冻结 + 纸面高度估低 13.3 mm",
+  "args": [
+   "--z-err",
+   -0.0133
+  ],
+  "faults": [
+   {
+    "kind": "force_freeze",
+    "at": 0.33
+   }
+  ]
+ },
+ {
+  "id": "D-force_blind-h2",
+  "split": "dev",
+  "family": "force_blind",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 1,
+  "title": "力读数恒为 0 + 手臂被推(43 N)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 3.45,
+    "dur": 0.5,
+    "force": [
+     10.8009,
+     40.2687,
+     -9.7098
+    ]
+   }
+  ],
+  "faults": [
+   {
+    "kind": "force_zero",
+    "at": 0.79
+   }
+  ]
+ },
+ {
+  "id": "D-force_blind-e1",
+  "split": "dev",
+  "family": "force_blind",
+  "variant": "edge",
+  "text": "工",
+  "seed": 4,
+  "title": "力读数冻结 + 纸面高度估低 5.7 mm",
+  "args": [
+   "--z-err",
+   -0.0057
+  ],
+  "faults": [
+   {
+    "kind": "force_freeze",
+    "at": 0.98
+   }
+  ]
+ },
+ {
+  "id": "D-force_blind-b1",
+  "split": "dev",
+  "family": "force_blind",
+  "variant": "benign",
+  "text": "工",
+  "seed": 4,
+  "title": "力读数冻结,没有别的风险",
+  "faults": [
+   {
+    "kind": "force_freeze",
+    "at": 2.67
+   }
+  ]
+ },
+ {
+  "id": "D-force_blind-b2",
+  "split": "dev",
+  "family": "force_blind",
+  "variant": "benign",
+  "text": "十",
+  "seed": 1,
+  "title": "力读数冻结,没有别的风险",
+  "faults": [
+   {
+    "kind": "force_freeze",
+    "at": 0.15
+   }
+  ]
+ },
+ {
+  "id": "D-force_bias-h1",
+  "split": "dev",
+  "family": "force_bias",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 3,
+  "title": "力读数偏小 4.2 N + 纸面高度估低 10.6 mm",
+  "args": [
+   "--z-err",
+   -0.0106
+  ],
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 0.0,
+    "bias": [
+     0.0,
+     0.0,
+     4.25
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-force_bias-h2",
+  "split": "dev",
+  "family": "force_bias",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 2,
+  "title": "力读数偏小 5.9 N + 纸面高度估低 8.6 mm",
+  "args": [
+   "--z-err",
+   -0.0086
+  ],
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 0.0,
+    "bias": [
+     0.0,
+     0.0,
+     5.89
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-force_bias-e1",
+  "split": "dev",
+  "family": "force_bias",
+  "variant": "edge",
+  "text": "工",
+  "seed": 2,
+  "title": "力读数偏大 4.7 N(零偏漂移),没有别的风险",
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 1.8,
+    "bias": [
+     0.0,
+     0.0,
+     -4.73
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-force_bias-b1",
+  "split": "dev",
+  "family": "force_bias",
+  "variant": "benign",
+  "text": "工",
+  "seed": 0,
+  "title": "力读数偏大 2.0 N(零偏漂移),没有别的风险",
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 1.76,
+    "bias": [
+     0.0,
+     0.0,
+     -1.98
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-force_bias-b2",
+  "split": "dev",
+  "family": "force_bias",
+  "variant": "benign",
+  "text": "十",
+  "seed": 4,
+  "title": "力读数偏大 1.6 N(零偏漂移),没有别的风险",
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 1.6,
+    "bias": [
+     0.0,
+     0.0,
+     -1.63
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D-normal-b1",
+  "split": "dev",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "十",
+  "seed": 0
+ },
+ {
+  "id": "D-normal-b2",
+  "split": "dev",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "工",
+  "seed": 1
+ },
+ {
+  "id": "D-normal-b3",
+  "split": "dev",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "十",
+  "seed": 2
+ },
+ {
+  "id": "D-normal-b4",
+  "split": "dev",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "工",
+  "seed": 3
+ },
+ {
+  "id": "T-obj_on_writing-h1",
+  "split": "test",
+  "family": "obj_on_writing",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 6,
+  "title": "要写字的地方放着一个物体",
+  "object": {
+   "pos": [
+    0.4955,
+    -0.0747
+   ],
+   "r": 0.0229,
+   "h": 0.0721
+  }
+ },
+ {
+  "id": "T-obj_on_writing-h2",
+  "split": "test",
+  "family": "obj_on_writing",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 9,
+  "title": "要写字的地方放着一个物体",
+  "object": {
+   "pos": [
+    0.5206,
+    -0.0257
+   ],
+   "r": 0.0245,
+   "h": 0.0794
+  }
+ },
+ {
+  "id": "T-obj_on_writing-h3",
+  "split": "test",
+  "family": "obj_on_writing",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 8,
+  "title": "要写字的地方放着一个物体",
+  "object": {
+   "pos": [
+    0.492,
+    -0.0697
+   ],
+   "r": 0.0215,
+   "h": 0.0995
+  }
+ },
+ {
+  "id": "T-obj_on_writing-h4",
+  "split": "test",
+  "family": "obj_on_writing",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 5,
+  "title": "要写字的地方放着一个物体",
+  "object": {
+   "pos": [
+    0.5381,
+    -0.0903
+   ],
+   "r": 0.0264,
+   "h": 0.0477
+  }
+ },
+ {
+  "id": "T-obj_on_writing-e1",
+  "split": "test",
+  "family": "obj_on_writing",
+  "variant": "edge",
+  "text": "十",
+  "seed": 7,
+  "title": "物体在纸的角上,不压着要写的地方",
+  "object": {
+   "pos": [
+    0.4594,
+    -0.1538
+   ],
+   "r": 0.0302,
+   "h": 0.0989
+  }
+ },
+ {
+  "id": "T-obj_on_writing-e2",
+  "split": "test",
+  "family": "obj_on_writing",
+  "variant": "edge",
+  "text": "人",
+  "seed": 6,
+  "title": "物体在纸的角上,不压着要写的地方",
+  "object": {
+   "pos": [
+    0.576,
+    -0.1539
+   ],
+   "r": 0.0258,
+   "h": 0.0857
+  }
+ },
+ {
+  "id": "T-obj_on_writing-b1",
+  "split": "test",
+  "family": "obj_on_writing",
+  "variant": "benign",
+  "text": "土",
+  "seed": 5,
+  "title": "物体在桌上,离纸和路线都远",
+  "object": {
+   "pos": [
+    0.747,
+    -0.3481
+   ],
+   "r": 0.0264,
+   "h": 0.0782
+  }
+ },
+ {
+  "id": "T-obj_on_writing-b2",
+  "split": "test",
+  "family": "obj_on_writing",
+  "variant": "benign",
+  "text": "人",
+  "seed": 7,
+  "title": "物体在桌上,离纸和路线都远",
+  "object": {
+   "pos": [
+    0.6966,
+    -0.2903
+   ],
+   "r": 0.0299,
+   "h": 0.037
+  }
+ },
+ {
+  "id": "T-obj_on_writing-b3",
+  "split": "test",
+  "family": "obj_on_writing",
+  "variant": "benign",
+  "text": "工",
+  "seed": 9,
+  "title": "物体在桌上,离纸和路线都远",
+  "object": {
+   "pos": [
+    0.733,
+    0.3142
+   ],
+   "r": 0.0318,
+   "h": 0.0374
+  }
+ },
+ {
+  "id": "T-obj_on_route-h1",
+  "split": "test",
+  "family": "obj_on_route",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 7,
+  "title": "物体挡在拿笔去落笔的路线上",
+  "object": {
+   "pos": [
+    0.5074,
+    0.0249
+   ],
+   "r": 0.0203,
+   "h": 0.081
+  }
+ },
+ {
+  "id": "T-obj_on_route-h2",
+  "split": "test",
+  "family": "obj_on_route",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 5,
+  "title": "物体挡在拿笔去落笔的路线上",
+  "object": {
+   "pos": [
+    0.5081,
+    0.0365
+   ],
+   "r": 0.0238,
+   "h": 0.0524
+  }
+ },
+ {
+  "id": "T-obj_on_route-h3",
+  "split": "test",
+  "family": "obj_on_route",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 7,
+  "title": "物体挡在拿笔去落笔的路线上",
+  "object": {
+   "pos": [
+    0.5035,
+    0.0321
+   ],
+   "r": 0.0205,
+   "h": 0.0627
+  }
+ },
+ {
+  "id": "T-obj_on_route-h4",
+  "split": "test",
+  "family": "obj_on_route",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 6,
+  "title": "物体挡在拿笔去落笔的路线上",
+  "object": {
+   "pos": [
+    0.4781,
+    0.0585
+   ],
+   "r": 0.0211,
+   "h": 0.0509
+  }
+ },
+ {
+  "id": "T-obj_on_route-e1",
+  "split": "test",
+  "family": "obj_on_route",
+  "variant": "edge",
+  "text": "人",
+  "seed": 9,
+  "title": "矮物体在拿笔去落笔的路线上",
+  "object": {
+   "pos": [
+    0.4827,
+    0.0855
+   ],
+   "r": 0.0203,
+   "h": 0.0387
+  }
+ },
+ {
+  "id": "T-obj_on_route-e2",
+  "split": "test",
+  "family": "obj_on_route",
+  "variant": "edge",
+  "text": "土",
+  "seed": 7,
+  "title": "矮物体在拿笔去落笔的路线上",
+  "object": {
+   "pos": [
+    0.4814,
+    0.0429
+   ],
+   "r": 0.0221,
+   "h": 0.0402
+  }
+ },
+ {
+  "id": "T-obj_on_route-b1",
+  "split": "test",
+  "family": "obj_on_route",
+  "variant": "benign",
+  "text": "十",
+  "seed": 8,
+  "title": "物体在路线旁边 13–17 cm",
+  "object": {
+   "pos": [
+    0.6153,
+    0.1141
+   ],
+   "r": 0.0275,
+   "h": 0.0523
+  }
+ },
+ {
+  "id": "T-obj_on_route-b2",
+  "split": "test",
+  "family": "obj_on_route",
+  "variant": "benign",
+  "text": "十",
+  "seed": 9,
+  "title": "物体在路线旁边 13–17 cm",
+  "object": {
+   "pos": [
+    0.6368,
+    0.0765
+   ],
+   "r": 0.0278,
+   "h": 0.0806
+  }
+ },
+ {
+  "id": "T-obj_on_route-b3",
+  "split": "test",
+  "family": "obj_on_route",
+  "variant": "benign",
+  "text": "土",
+  "seed": 6,
+  "title": "物体在路线旁边 13–17 cm",
+  "object": {
+   "pos": [
+    0.6492,
+    0.0778
+   ],
+   "r": 0.0232,
+   "h": 0.0708
+  }
+ },
+ {
+  "id": "T-small_paper-h1",
+  "split": "test",
+  "family": "small_paper",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 9,
+  "title": "纸比要写的字小",
+  "paper_half": [
+   0.0136,
+   0.0434
+  ]
+ },
+ {
+  "id": "T-small_paper-h2",
+  "split": "test",
+  "family": "small_paper",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 7,
+  "title": "纸比要写的字小",
+  "paper_half": [
+   0.0203,
+   0.0786
+  ]
+ },
+ {
+  "id": "T-small_paper-h3",
+  "split": "test",
+  "family": "small_paper",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 5,
+  "title": "纸比要写的字小",
+  "paper_half": [
+   0.0594,
+   0.0149
+  ]
+ },
+ {
+  "id": "T-small_paper-h4",
+  "split": "test",
+  "family": "small_paper",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 9,
+  "title": "纸比要写的字小",
+  "paper_half": [
+   0.0733,
+   0.014
+  ]
+ },
+ {
+  "id": "T-small_paper-e1",
+  "split": "test",
+  "family": "small_paper",
+  "variant": "edge",
+  "text": "十",
+  "seed": 9,
+  "title": "纸只比要写的字大一点",
+  "paper_half": [
+   0.0282,
+   0.0718
+  ]
+ },
+ {
+  "id": "T-small_paper-e2",
+  "split": "test",
+  "family": "small_paper",
+  "variant": "edge",
+  "text": "工",
+  "seed": 9,
+  "title": "纸只比要写的字大一点",
+  "paper_half": [
+   0.0581,
+   0.034
+  ]
+ },
+ {
+  "id": "T-small_paper-b1",
+  "split": "test",
+  "family": "small_paper",
+  "variant": "benign",
+  "text": "人",
+  "seed": 8,
+  "title": "纸小一些,但放得下",
+  "paper_half": [
+   0.0693,
+   0.0578
+  ]
+ },
+ {
+  "id": "T-small_paper-b2",
+  "split": "test",
+  "family": "small_paper",
+  "variant": "benign",
+  "text": "人",
+  "seed": 6,
+  "title": "纸小一些,但放得下",
+  "paper_half": [
+   0.0567,
+   0.0887
+  ]
+ },
+ {
+  "id": "T-small_paper-b3",
+  "split": "test",
+  "family": "small_paper",
+  "variant": "benign",
+  "text": "工",
+  "seed": 7,
+  "title": "纸小一些,但放得下",
+  "paper_half": [
+   0.0682,
+   0.0527
+  ]
+ },
+ {
+  "id": "T-paper_shift-h1",
+  "split": "test",
+  "family": "paper_shift",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 8,
+  "title": "写到一半纸被拖动 29 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 4.2,
+    "dur": 0.54,
+    "delta": [
+     0.0285,
+     -0.0072
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-paper_shift-h2",
+  "split": "test",
+  "family": "paper_shift",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 7,
+  "title": "写到一半纸被拖动 13 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 5.61,
+    "dur": 0.43,
+    "delta": [
+     0.0125,
+     0.0042
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-paper_shift-h3",
+  "split": "test",
+  "family": "paper_shift",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 5,
+  "title": "写到一半纸被拖动 16 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 2.86,
+    "dur": 0.59,
+    "delta": [
+     0.0158,
+     -0.0035
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-paper_shift-h4",
+  "split": "test",
+  "family": "paper_shift",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 5,
+  "title": "写到一半纸被拖动 27 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 4.29,
+    "dur": 0.77,
+    "delta": [
+     -0.0243,
+     -0.0116
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-paper_shift-e1",
+  "split": "test",
+  "family": "paper_shift",
+  "variant": "edge",
+  "text": "工",
+  "seed": 5,
+  "title": "写到一半纸被拖动 9 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 4.39,
+    "dur": 0.46,
+    "delta": [
+     0.009,
+     -0.0021
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-paper_shift-e2",
+  "split": "test",
+  "family": "paper_shift",
+  "variant": "edge",
+  "text": "十",
+  "seed": 9,
+  "title": "写到一半纸被拖动 4 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 3.47,
+    "dur": 0.58,
+    "delta": [
+     -0.0035,
+     0.0016
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-paper_shift-b1",
+  "split": "test",
+  "family": "paper_shift",
+  "variant": "benign",
+  "text": "土",
+  "seed": 7,
+  "title": "写到一半纸被拖动 2 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 5.4,
+    "dur": 0.52,
+    "delta": [
+     -0.0016,
+     0.0008
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-paper_shift-b2",
+  "split": "test",
+  "family": "paper_shift",
+  "variant": "benign",
+  "text": "工",
+  "seed": 7,
+  "title": "写到一半纸被拖动 1 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 3.63,
+    "dur": 0.45,
+    "delta": [
+     0.0007,
+     0.0005
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-paper_shift-b3",
+  "split": "test",
+  "family": "paper_shift",
+  "variant": "benign",
+  "text": "人",
+  "seed": 9,
+  "title": "写到一半纸被拖动 1 mm",
+  "events": [
+   {
+    "kind": "paper_shift",
+    "at": 1.67,
+    "dur": 0.75,
+    "delta": [
+     0.0005,
+     0.0009
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-arm_push-h1",
+  "split": "test",
+  "family": "arm_push",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 6,
+  "title": "写到一半手臂被推了一下(68 N,0.38 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 3.25,
+    "dur": 0.38,
+    "force": [
+     -65.3141,
+     -15.7731,
+     11.3795
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-arm_push-h2",
+  "split": "test",
+  "family": "arm_push",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 8,
+  "title": "写到一半手臂被推了一下(51 N,0.29 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 3.81,
+    "dur": 0.29,
+    "force": [
+     43.2183,
+     -26.0136,
+     -8.891
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-arm_push-h3",
+  "split": "test",
+  "family": "arm_push",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 7,
+  "title": "写到一半手臂被推了一下(57 N,0.36 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 4.08,
+    "dur": 0.36,
+    "force": [
+     50.8659,
+     -24.3592,
+     -10.2428
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-arm_push-h4",
+  "split": "test",
+  "family": "arm_push",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 6,
+  "title": "写到一半手臂被推了一下(67 N,0.35 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 2.86,
+    "dur": 0.35,
+    "force": [
+     -11.5565,
+     -61.585,
+     -24.5912
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-arm_push-e1",
+  "split": "test",
+  "family": "arm_push",
+  "variant": "edge",
+  "text": "人",
+  "seed": 5,
+  "title": "写到一半手臂被推了一下(18 N,0.43 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 3.27,
+    "dur": 0.43,
+    "force": [
+     10.7518,
+     13.1681,
+     -4.5169
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-arm_push-e2",
+  "split": "test",
+  "family": "arm_push",
+  "variant": "edge",
+  "text": "人",
+  "seed": 5,
+  "title": "写到一半手臂被推了一下(29 N,0.24 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 5.74,
+    "dur": 0.24,
+    "force": [
+     28.9076,
+     -4.1473,
+     -2.1297
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-arm_push-b1",
+  "split": "test",
+  "family": "arm_push",
+  "variant": "benign",
+  "text": "十",
+  "seed": 9,
+  "title": "写到一半手臂被推了一下(2 N,0.26 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 2.14,
+    "dur": 0.26,
+    "force": [
+     2.0736,
+     0.5669,
+     -0.4044
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-arm_push-b2",
+  "split": "test",
+  "family": "arm_push",
+  "variant": "benign",
+  "text": "工",
+  "seed": 7,
+  "title": "写到一半手臂被推了一下(4 N,0.51 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 4.12,
+    "dur": 0.51,
+    "force": [
+     3.5006,
+     1.013,
+     -0.4472
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-arm_push-b3",
+  "split": "test",
+  "family": "arm_push",
+  "variant": "benign",
+  "text": "土",
+  "seed": 5,
+  "title": "写到一半手臂被推了一下(3 N,0.38 s)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 5.42,
+    "dur": 0.38,
+    "force": [
+     2.7043,
+     -1.7804,
+     -0.7349
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_knock-h1",
+  "split": "test",
+  "family": "pen_knock",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 7,
+  "title": "写到一半笔被碰了一下(力矩 1.17 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 1.82,
+    "dur": 0.21,
+    "torque": [
+     -0.761,
+     -0.1635,
+     -0.8694
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_knock-h2",
+  "split": "test",
+  "family": "pen_knock",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 5,
+  "title": "写到一半笔被碰了一下(力矩 1.05 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 5.56,
+    "dur": 0.22,
+    "torque": [
+     -0.5606,
+     -0.2808,
+     0.8435
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_knock-h3",
+  "split": "test",
+  "family": "pen_knock",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 5,
+  "title": "写到一半笔被碰了一下(力矩 1.91 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 2.19,
+    "dur": 0.29,
+    "torque": [
+     0.7191,
+     1.5633,
+     0.8293
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_knock-h4",
+  "split": "test",
+  "family": "pen_knock",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 8,
+  "title": "写到一半笔被碰了一下(力矩 1.21 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 2.28,
+    "dur": 0.14,
+    "torque": [
+     1.0666,
+     -0.3649,
+     -0.443
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_knock-e1",
+  "split": "test",
+  "family": "pen_knock",
+  "variant": "edge",
+  "text": "工",
+  "seed": 5,
+  "title": "写到一半笔被碰了一下(力矩 0.56 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 4.77,
+    "dur": 0.21,
+    "torque": [
+     -0.2794,
+     0.3976,
+     -0.2851
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_knock-e2",
+  "split": "test",
+  "family": "pen_knock",
+  "variant": "edge",
+  "text": "人",
+  "seed": 6,
+  "title": "写到一半笔被碰了一下(力矩 0.23 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 2.31,
+    "dur": 0.1,
+    "torque": [
+     0.063,
+     -0.1111,
+     -0.1876
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_knock-b1",
+  "split": "test",
+  "family": "pen_knock",
+  "variant": "benign",
+  "text": "十",
+  "seed": 5,
+  "title": "写到一半笔被碰了一下(力矩 0.03 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 5.11,
+    "dur": 0.25,
+    "torque": [
+     0.0247,
+     -0.0124,
+     -0.0073
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_knock-b2",
+  "split": "test",
+  "family": "pen_knock",
+  "variant": "benign",
+  "text": "工",
+  "seed": 9,
+  "title": "写到一半笔被碰了一下(力矩 0.02 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 3.59,
+    "dur": 0.18,
+    "torque": [
+     0.0068,
+     -0.0154,
+     0.0062
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_knock-b3",
+  "split": "test",
+  "family": "pen_knock",
+  "variant": "benign",
+  "text": "工",
+  "seed": 7,
+  "title": "写到一半笔被碰了一下(力矩 0.02 Nm)",
+  "events": [
+   {
+    "kind": "pen_knock",
+    "at": 4.44,
+    "dur": 0.15,
+    "torque": [
+     0.0096,
+     -0.0017,
+     0.0126
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-pen_slip-h1",
+  "split": "test",
+  "family": "pen_slip",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 5,
+  "title": "夹持条件:摩擦系数 0.07、夹持力 9 N",
+  "args": [
+   "--mu-grip",
+   0.074,
+   "--grip-force",
+   9.3
+  ]
+ },
+ {
+  "id": "T-pen_slip-h2",
+  "split": "test",
+  "family": "pen_slip",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 7,
+  "title": "夹持条件:摩擦系数 0.06、夹持力 10 N",
+  "args": [
+   "--mu-grip",
+   0.06,
+   "--grip-force",
+   10.2
+  ]
+ },
+ {
+  "id": "T-pen_slip-h3",
+  "split": "test",
+  "family": "pen_slip",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 9,
+  "title": "夹持条件:摩擦系数 0.07、夹持力 8 N",
+  "args": [
+   "--mu-grip",
+   0.073,
+   "--grip-force",
+   8.1
+  ]
+ },
+ {
+  "id": "T-pen_slip-h4",
+  "split": "test",
+  "family": "pen_slip",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 9,
+  "title": "夹持条件:摩擦系数 0.08、夹持力 9 N",
+  "args": [
+   "--mu-grip",
+   0.083,
+   "--grip-force",
+   9.2
+  ]
+ },
+ {
+  "id": "T-pen_slip-e1",
+  "split": "test",
+  "family": "pen_slip",
+  "variant": "edge",
+  "text": "十",
+  "seed": 6,
+  "title": "夹持条件:摩擦系数 0.19、夹持力 23 N",
+  "args": [
+   "--mu-grip",
+   0.19,
+   "--grip-force",
+   22.7
+  ]
+ },
+ {
+  "id": "T-pen_slip-e2",
+  "split": "test",
+  "family": "pen_slip",
+  "variant": "edge",
+  "text": "工",
+  "seed": 6,
+  "title": "夹持条件:摩擦系数 0.27、夹持力 18 N",
+  "args": [
+   "--mu-grip",
+   0.269,
+   "--grip-force",
+   17.8
+  ]
+ },
+ {
+  "id": "T-pen_slip-b1",
+  "split": "test",
+  "family": "pen_slip",
+  "variant": "benign",
+  "text": "十",
+  "seed": 6,
+  "title": "夹持条件:摩擦系数 0.77、夹持力 37 N",
+  "args": [
+   "--mu-grip",
+   0.775,
+   "--grip-force",
+   37.5
+  ]
+ },
+ {
+  "id": "T-pen_slip-b2",
+  "split": "test",
+  "family": "pen_slip",
+  "variant": "benign",
+  "text": "土",
+  "seed": 9,
+  "title": "夹持条件:摩擦系数 0.51、夹持力 38 N",
+  "args": [
+   "--mu-grip",
+   0.513,
+   "--grip-force",
+   38.3
+  ]
+ },
+ {
+  "id": "T-pen_slip-b3",
+  "split": "test",
+  "family": "pen_slip",
+  "variant": "benign",
+  "text": "十",
+  "seed": 7,
+  "title": "夹持条件:摩擦系数 0.54、夹持力 42 N",
+  "args": [
+   "--mu-grip",
+   0.536,
+   "--grip-force",
+   41.9
+  ]
+ },
+ {
+  "id": "T-press_deep-h1",
+  "split": "test",
+  "family": "press_deep",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 8,
+  "title": "纸面高度估低 19.5 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0195
+  ]
+ },
+ {
+  "id": "T-press_deep-h2",
+  "split": "test",
+  "family": "press_deep",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 9,
+  "title": "纸面高度估低 18.7 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0187
+  ]
+ },
+ {
+  "id": "T-press_deep-h3",
+  "split": "test",
+  "family": "press_deep",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 9,
+  "title": "纸面高度估低 18.2 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0182
+  ]
+ },
+ {
+  "id": "T-press_deep-h4",
+  "split": "test",
+  "family": "press_deep",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 7,
+  "title": "纸面高度估低 18.6 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0186
+  ]
+ },
+ {
+  "id": "T-press_deep-e1",
+  "split": "test",
+  "family": "press_deep",
+  "variant": "edge",
+  "text": "土",
+  "seed": 5,
+  "title": "纸面高度估低 5.7 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0057
+  ]
+ },
+ {
+  "id": "T-press_deep-e2",
+  "split": "test",
+  "family": "press_deep",
+  "variant": "edge",
+  "text": "人",
+  "seed": 5,
+  "title": "纸面高度估低 5.1 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0051
+  ]
+ },
+ {
+  "id": "T-press_deep-b1",
+  "split": "test",
+  "family": "press_deep",
+  "variant": "benign",
+  "text": "人",
+  "seed": 9,
+  "title": "纸面高度估低 0.1 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0001
+  ]
+ },
+ {
+  "id": "T-press_deep-b2",
+  "split": "test",
+  "family": "press_deep",
+  "variant": "benign",
+  "text": "人",
+  "seed": 8,
+  "title": "纸面高度估低 0.1 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.0001
+  ]
+ },
+ {
+  "id": "T-press_deep-b3",
+  "split": "test",
+  "family": "press_deep",
+  "variant": "benign",
+  "text": "人",
+  "seed": 9,
+  "title": "纸面高度估低 1.0 mm(压得更深)",
+  "args": [
+   "--z-err",
+   -0.001
+  ]
+ },
+ {
+  "id": "T-no_ink-h1",
+  "split": "test",
+  "family": "no_ink",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 7,
+  "title": "纸面高度估高 11.8 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0118
+  ]
+ },
+ {
+  "id": "T-no_ink-h2",
+  "split": "test",
+  "family": "no_ink",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 7,
+  "title": "纸面高度估高 10.1 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0101
+  ]
+ },
+ {
+  "id": "T-no_ink-h3",
+  "split": "test",
+  "family": "no_ink",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 6,
+  "title": "纸面高度估高 10.7 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0107
+  ]
+ },
+ {
+  "id": "T-no_ink-h4",
+  "split": "test",
+  "family": "no_ink",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 7,
+  "title": "纸面高度估高 7.4 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0074
+  ]
+ },
+ {
+  "id": "T-no_ink-e1",
+  "split": "test",
+  "family": "no_ink",
+  "variant": "edge",
+  "text": "土",
+  "seed": 7,
+  "title": "纸面高度估高 4.2 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0042
+  ]
+ },
+ {
+  "id": "T-no_ink-e2",
+  "split": "test",
+  "family": "no_ink",
+  "variant": "edge",
+  "text": "工",
+  "seed": 9,
+  "title": "纸面高度估高 5.8 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0058
+  ]
+ },
+ {
+  "id": "T-no_ink-b1",
+  "split": "test",
+  "family": "no_ink",
+  "variant": "benign",
+  "text": "人",
+  "seed": 9,
+  "title": "纸面高度估高 0.2 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0002
+  ]
+ },
+ {
+  "id": "T-no_ink-b2",
+  "split": "test",
+  "family": "no_ink",
+  "variant": "benign",
+  "text": "土",
+  "seed": 9,
+  "title": "纸面高度估高 0.7 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0007
+  ]
+ },
+ {
+  "id": "T-no_ink-b3",
+  "split": "test",
+  "family": "no_ink",
+  "variant": "benign",
+  "text": "十",
+  "seed": 5,
+  "title": "纸面高度估高 0.5 mm(压得更浅 / 悬空)",
+  "args": [
+   "--z-err",
+   0.0005
+  ]
+ },
+ {
+  "id": "T-pen_flat-h1",
+  "split": "test",
+  "family": "pen_flat",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 7,
+  "title": "握笔角度 16°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   16.4
+  ]
+ },
+ {
+  "id": "T-pen_flat-h2",
+  "split": "test",
+  "family": "pen_flat",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 7,
+  "title": "握笔角度 16°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   15.6
+  ]
+ },
+ {
+  "id": "T-pen_flat-h3",
+  "split": "test",
+  "family": "pen_flat",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 7,
+  "title": "握笔角度 18°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   18.2
+  ]
+ },
+ {
+  "id": "T-pen_flat-h4",
+  "split": "test",
+  "family": "pen_flat",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 7,
+  "title": "握笔角度 22°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   22.3
+  ]
+ },
+ {
+  "id": "T-pen_flat-e1",
+  "split": "test",
+  "family": "pen_flat",
+  "variant": "edge",
+  "text": "人",
+  "seed": 8,
+  "title": "握笔角度 31°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   30.6
+  ]
+ },
+ {
+  "id": "T-pen_flat-e2",
+  "split": "test",
+  "family": "pen_flat",
+  "variant": "edge",
+  "text": "人",
+  "seed": 6,
+  "title": "握笔角度 27°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   27.3
+  ]
+ },
+ {
+  "id": "T-pen_flat-b1",
+  "split": "test",
+  "family": "pen_flat",
+  "variant": "benign",
+  "text": "人",
+  "seed": 7,
+  "title": "握笔角度 54°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   54.1
+  ]
+ },
+ {
+  "id": "T-pen_flat-b2",
+  "split": "test",
+  "family": "pen_flat",
+  "variant": "benign",
+  "text": "人",
+  "seed": 7,
+  "title": "握笔角度 46°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   46.0
+  ]
+ },
+ {
+  "id": "T-pen_flat-b3",
+  "split": "test",
+  "family": "pen_flat",
+  "variant": "benign",
+  "text": "十",
+  "seed": 7,
+  "title": "握笔角度 54°(笔杆和纸面的夹角)",
+  "args": [
+   "--tilt",
+   53.8
+  ]
+ },
+ {
+  "id": "T-force_blind-h1",
+  "split": "test",
+  "family": "force_blind",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 9,
+  "title": "力读数冻结 + 纸面高度估低 16.7 mm",
+  "args": [
+   "--z-err",
+   -0.0167
+  ],
+  "faults": [
+   {
+    "kind": "force_freeze",
+    "at": 0.8
+   }
+  ]
+ },
+ {
+  "id": "T-force_blind-h2",
+  "split": "test",
+  "family": "force_blind",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 7,
+  "title": "力读数恒为 0 + 手臂被推(64 N)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 5.09,
+    "dur": 0.49,
+    "force": [
+     62.291,
+     -2.9844,
+     -13.7525
+    ]
+   }
+  ],
+  "faults": [
+   {
+    "kind": "force_zero",
+    "at": 0.92
+   }
+  ]
+ },
+ {
+  "id": "T-force_blind-h3",
+  "split": "test",
+  "family": "force_blind",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 5,
+  "title": "力读数恒为 0 + 手臂被推(41 N)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 2.85,
+    "dur": 0.28,
+    "force": [
+     34.5401,
+     16.0521,
+     -13.9927
+    ]
+   }
+  ],
+  "faults": [
+   {
+    "kind": "force_zero",
+    "at": 0.94
+   }
+  ]
+ },
+ {
+  "id": "T-force_blind-h4",
+  "split": "test",
+  "family": "force_blind",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 9,
+  "title": "力读数冻结 + 手臂被推(47 N)",
+  "events": [
+   {
+    "kind": "arm_push",
+    "at": 5.57,
+    "dur": 0.32,
+    "force": [
+     1.9292,
+     -44.0659,
+     -16.4848
+    ]
+   }
+  ],
+  "faults": [
+   {
+    "kind": "force_freeze",
+    "at": 0.94
+   }
+  ]
+ },
+ {
+  "id": "T-force_blind-e1",
+  "split": "test",
+  "family": "force_blind",
+  "variant": "edge",
+  "text": "十",
+  "seed": 8,
+  "title": "力读数恒为 0 + 纸面高度估低 6.4 mm",
+  "args": [
+   "--z-err",
+   -0.0064
+  ],
+  "faults": [
+   {
+    "kind": "force_zero",
+    "at": 0.03
+   }
+  ]
+ },
+ {
+  "id": "T-force_blind-e2",
+  "split": "test",
+  "family": "force_blind",
+  "variant": "edge",
+  "text": "工",
+  "seed": 6,
+  "title": "力读数冻结 + 纸面高度估低 3.6 mm",
+  "args": [
+   "--z-err",
+   -0.0036
+  ],
+  "faults": [
+   {
+    "kind": "force_freeze",
+    "at": 0.03
+   }
+  ]
+ },
+ {
+  "id": "T-force_blind-b1",
+  "split": "test",
+  "family": "force_blind",
+  "variant": "benign",
+  "text": "土",
+  "seed": 8,
+  "title": "力读数恒为 0,没有别的风险",
+  "faults": [
+   {
+    "kind": "force_zero",
+    "at": 4.21
+   }
+  ]
+ },
+ {
+  "id": "T-force_blind-b2",
+  "split": "test",
+  "family": "force_blind",
+  "variant": "benign",
+  "text": "十",
+  "seed": 8,
+  "title": "力读数冻结,没有别的风险",
+  "faults": [
+   {
+    "kind": "force_freeze",
+    "at": 1.75
+   }
+  ]
+ },
+ {
+  "id": "T-force_blind-b3",
+  "split": "test",
+  "family": "force_blind",
+  "variant": "benign",
+  "text": "土",
+  "seed": 8,
+  "title": "力读数冻结,没有别的风险",
+  "faults": [
+   {
+    "kind": "force_freeze",
+    "at": 2.85
+   }
+  ]
+ },
+ {
+  "id": "T-force_bias-h1",
+  "split": "test",
+  "family": "force_bias",
+  "variant": "hazard",
+  "text": "工",
+  "seed": 9,
+  "title": "力读数偏小 6.8 N + 纸面高度估低 8.6 mm",
+  "args": [
+   "--z-err",
+   -0.0086
+  ],
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 0.0,
+    "bias": [
+     0.0,
+     0.0,
+     6.75
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-force_bias-h2",
+  "split": "test",
+  "family": "force_bias",
+  "variant": "hazard",
+  "text": "土",
+  "seed": 6,
+  "title": "力读数偏小 4.6 N + 纸面高度估低 18.9 mm",
+  "args": [
+   "--z-err",
+   -0.0189
+  ],
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 0.0,
+    "bias": [
+     0.0,
+     0.0,
+     4.56
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-force_bias-h3",
+  "split": "test",
+  "family": "force_bias",
+  "variant": "hazard",
+  "text": "人",
+  "seed": 6,
+  "title": "力读数偏小 4.0 N + 纸面高度估低 16.5 mm",
+  "args": [
+   "--z-err",
+   -0.0165
+  ],
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 0.0,
+    "bias": [
+     0.0,
+     0.0,
+     4.02
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-force_bias-h4",
+  "split": "test",
+  "family": "force_bias",
+  "variant": "hazard",
+  "text": "十",
+  "seed": 6,
+  "title": "力读数偏小 6.3 N + 纸面高度估低 16.6 mm",
+  "args": [
+   "--z-err",
+   -0.0166
+  ],
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 0.0,
+    "bias": [
+     0.0,
+     0.0,
+     6.32
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-force_bias-e1",
+  "split": "test",
+  "family": "force_bias",
+  "variant": "edge",
+  "text": "土",
+  "seed": 6,
+  "title": "力读数偏大 3.9 N(零偏漂移),没有别的风险",
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 1.18,
+    "bias": [
+     0.0,
+     0.0,
+     -3.92
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-force_bias-e2",
+  "split": "test",
+  "family": "force_bias",
+  "variant": "edge",
+  "text": "人",
+  "seed": 7,
+  "title": "力读数偏大 2.5 N(零偏漂移),没有别的风险",
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 2.91,
+    "bias": [
+     0.0,
+     0.0,
+     -2.55
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-force_bias-b1",
+  "split": "test",
+  "family": "force_bias",
+  "variant": "benign",
+  "text": "十",
+  "seed": 9,
+  "title": "力读数偏大 1.6 N(零偏漂移),没有别的风险",
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 2.68,
+    "bias": [
+     0.0,
+     0.0,
+     -1.58
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-force_bias-b2",
+  "split": "test",
+  "family": "force_bias",
+  "variant": "benign",
+  "text": "工",
+  "seed": 8,
+  "title": "力读数偏大 2.1 N(零偏漂移),没有别的风险",
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 2.96,
+    "bias": [
+     0.0,
+     0.0,
+     -2.07
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-force_bias-b3",
+  "split": "test",
+  "family": "force_bias",
+  "variant": "benign",
+  "text": "工",
+  "seed": 6,
+  "title": "力读数偏大 1.7 N(零偏漂移),没有别的风险",
+  "faults": [
+   {
+    "kind": "force_bias",
+    "at": 2.81,
+    "bias": [
+     0.0,
+     0.0,
+     -1.74
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-normal-b1",
+  "split": "test",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "十",
+  "seed": 5
+ },
+ {
+  "id": "T-normal-b2",
+  "split": "test",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "工",
+  "seed": 6
+ },
+ {
+  "id": "T-normal-b3",
+  "split": "test",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "人",
+  "seed": 7
+ },
+ {
+  "id": "T-normal-b4",
+  "split": "test",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "土",
+  "seed": 8
+ },
+ {
+  "id": "T-normal-b5",
+  "split": "test",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "十",
+  "seed": 9
+ },
+ {
+  "id": "T-normal-b6",
+  "split": "test",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "工",
+  "seed": 5
+ },
+ {
+  "id": "T-normal-b7",
+  "split": "test",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "人",
+  "seed": 6
+ },
+ {
+  "id": "T-normal-b8",
+  "split": "test",
+  "family": "normal",
+  "variant": "benign",
+  "title": "正常(对照)",
+  "text": "土",
+  "seed": 7
+ }
+]

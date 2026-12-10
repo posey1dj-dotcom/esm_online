@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>Franka 三层代价函数模板</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* 布局:单栏技术文档。目录 → 通式 → 三层(每层:作用对象 / 属性与公式 / 感知输入 / 大模型定的参数)→ 固定项 → 总代价 → 汇总表 → 案例拆解。 */
+:root {
+  --bg: #f3f6f8; --surface: #ffffff; --ink: #15202b; --muted: #566573; --line: #d5dde4; --band: #e9eef2;
+  --accent: #0b6a8c; --accent-soft: #dbeef5;
+  --ok: #1c7448; --ok-bg: #dff2e7; --part: #8a5a00; --part-bg: #fbecc9; --no: #a8352a; --no-bg: #f8dedb; --idle: #5d6b78; --idle-bg: #e6ebef;
+  --l1: #6b4fa3; --l1-bg: #ece6f7; --l2: #0b6a8c; --l2-bg: #dbeef5; --l3: #a1541a; --l3-bg: #f9e6d6;
+  --sans: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151b; --surface: #171f27; --ink: #e5ecf2; --muted: #95a5b4; --line: #2a3743; --band: #1e2832;
+    --accent: #62c3e2; --accent-soft: #143543;
+    --ok: #6fd6a2; --ok-bg: #153527; --part: #f0b860; --part-bg: #3a2c10; --no: #f19186; --no-bg: #3d1c19; --idle: #9aa8b5; --idle-bg: #232e39;
+    --l1: #b9a2ea; --l1-bg: #2a2340; --l2: #62c3e2; --l2-bg: #143543; --l3: #eba56f; --l3-bg: #3b2616;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #171f27; --ink: #e5ecf2; --muted: #95a5b4; --line: #2a3743; --band: #1e2832;
+  --accent: #62c3e2; --accent-soft: #143543;
+  --ok: #6fd6a2; --ok-bg: #153527; --part: #f0b860; --part-bg: #3a2c10; --no: #f19186; --no-bg: #3d1c19; --idle: #9aa8b5; --idle-bg: #232e39;
+  --l1: #b9a2ea; --l1-bg: #2a2340; --l2: #62c3e2; --l2-bg: #143543; --l3: #eba56f; --l3-bg: #3b2616;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.7; }
+.page { max-width: 1100px; margin-inline: auto; padding-inline: 20px; padding-block: 36px 72px; display: flex; flex-direction: column; gap: 44px; }
+header { display: flex; flex-direction: column; gap: 12px; }
+h1 { font-size: 1.75rem; line-height: 1.25; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.2rem; font-weight: 600; margin: 0; text-wrap: balance; }
+h3 { font-size: 0.98rem; font-weight: 600; margin: 6px 0 0; }
+p { margin: 0; max-width: 54em; }
+.lede, .note { color: var(--muted); }
+.meta { color: var(--muted); font-size: 0.86rem; }
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 12px; }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+nav ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.92rem; }
+
+.tag { display: inline-block; padding: 0 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; line-height: 1.7; vertical-align: 2px; margin-right: 8px; }
+.tag.l1 { color: var(--l1); background: var(--l1-bg); } .tag.l2 { color: var(--l2); background: var(--l2-bg); } .tag.l3 { color: var(--l3); background: var(--l3-bg); }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 500; white-space: nowrap; line-height: 1.7; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); } .chip.part { color: var(--part); background: var(--part-bg); }
+.chip.no { color: var(--no); background: var(--no-bg); } .chip.idle { color: var(--idle); background: var(--idle-bg); }
+
+.eq { font-family: var(--mono); font-size: 0.92rem; line-height: 1.9; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; overflow-x: auto; white-space: nowrap; }
+.eq .c { color: var(--muted); }
+sub, sup { font-size: 0.72em; line-height: 0; }
+
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 13px; border-bottom: 1px solid var(--line); }
+thead th { font-weight: 500; color: var(--muted); font-size: 0.82rem; letter-spacing: 0.04em; white-space: nowrap; background: var(--band); }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+td.q { white-space: nowrap; } td.q code { font-weight: 500; font-size: 0.95em; }
+td.f { font-family: var(--mono); font-size: 0.86em; white-space: nowrap; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.unit { color: var(--muted); font-family: var(--mono); font-size: 0.85em; white-space: nowrap; }
+th.group { background: var(--band); font-weight: 600; font-size: 0.86rem; padding-block: 6px; }
+.sub { display: block; color: var(--muted); font-size: 0.88em; }
+
+.who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.who > div { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+.who h4 { margin: 0 0 6px; font-size: 0.86rem; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+.who ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 3px; font-size: 0.92rem; }
+
+pre { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.6; }
+pre.wrap { white-space: pre-wrap; font-family: var(--sans); font-size: 0.92rem; line-height: 1.7; }
+ol.tiers { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; max-width: 54em; }
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 5px; max-width: 54em; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Franka 三层代价函数模板</h1>
+    <p class="lede">这份文档描述当前实现里的代价函数模板：每一层约束谁的哪个量，每一项的代价怎么算，需要感知模块给什么，哪些参数由大模型来定。最后用一个马克笔的案例，把大模型写出的一份完整代价函数逐项拆开，并给出仿真里的执行结果。</p>
+    <p class="meta">对应实现：projects/franka_cost_layers（cost_layers/spec.py、cost.py、mppi.py）· 2026-10-03</p>
+    <nav aria-label="目录">
+      <ol>
+        <li><a href="#general">1 通式</a></li>
+        <li><a href="#l1">2 L1 关节层</a></li>
+        <li><a href="#l2">3 L2 末端运动层</a></li>
+        <li><a href="#l3">4 L3 末端力层</a></li>
+        <li><a href="#fixed">5 固定安全项</a></li>
+        <li><a href="#total">6 总代价与优先级</a></li>
+        <li><a href="#matrix">7 感知与大模型的分工</a></li>
+        <li><a href="#case">8 案例拆解</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section id="general">
+    <h2>1 一条代价项的通式</h2>
+    <p>大模型每次输出一份规格，里面是若干条代价项。每一条约束或驱动一个物理量 <code>x</code>。三层的区别只在 <code>x</code> 是什么；代价的算法是同一套。</p>
+    <div class="eq">c = π · w · Σ<sub>k=1…25</sub> Σ<sub>i∈分量</sub> ρ( r<sub>k,i</sub> / σ )<br>
+      <span class="c">k：未来 0.5 秒里的第 k 步（每步 20 ms）　i：这一项选中的分量　r：残差　σ：尺度　w：权重　π：档位</span></div>
+
+    <h3>残差 r 由 mode 决定</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>mode</th><th>含义</th><th>残差</th></tr></thead>
+      <tbody>
+        <tr><td class="q"><code>target</code></td><td>让 x 靠近目标值</td><td class="f">r = x − g(t)</td></tr>
+        <tr><td class="q"><code>range</code></td><td>x 落在 [lb, ub] 内，界内不罚</td><td class="f">r = max(x − ub, 0) + max(lb − x, 0)</td></tr>
+        <tr><td class="q"><code>upper</code></td><td>x 不超过 ub</td><td class="f">r = max(x − ub, 0)</td></tr>
+        <tr><td class="q"><code>lower</code></td><td>x 不低于 lb</td><td class="f">r = max(lb − x, 0)</td></tr>
+        <tr><td class="q"><code>target+range</code></td><td>同一项既有目标又有区间</td><td>上面两种各算一条，共用 σ 和 w</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">目标的过渡由 <code>profile</code> 决定：<code>hold</code> 时 g(t) = target；<code>ramp_from_current</code> 时 g(t) = x₀ + s(t / t_ramp)·(target − x₀)，其中 x₀ 是窗口开始时的实测值，s(τ) = 3τ² − 2τ³。</p>
+
+    <h3>惩罚函数 ρ 由 penalty 决定</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>penalty</th><th>ρ(z)，z = r / σ</th><th>用法</th></tr></thead>
+      <tbody>
+        <tr><td class="q"><code>quadratic</code></td><td class="f">z²</td><td>默认。偏差翻倍，代价变四倍</td></tr>
+        <tr><td class="q"><code>huber</code></td><td class="f">½z²（|z| ≤ 1）；|z| − ½（|z| &gt; 1）</td><td>偏差大时按线性增长，不让这一项在离目标很远时压倒别的项</td></tr>
+        <tr><td class="q"><code>hard</code></td><td class="f">不进加权和。违反量 v = Σ ( 0.1·z² + 1[z ≠ 0] )</td><td>只能用在区间类上。单独一层，严格优先于所有加权项，见第 6 节</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>每一项的公共字段</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>字段</th><th>取值</th><th>不写时</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td class="q"><code>level</code> <code>attr</code></td><td>见第 2–4 节</td><td>必填</td><td>选哪一层的哪个量</td></tr>
+        <tr><td class="q"><code>mode</code></td><td>target · range · upper · lower · target+range</td><td>必填</td><td>决定残差</td></tr>
+        <tr><td class="q"><code>target</code> <code>lb</code> <code>ub</code></td><td>数或数组</td><td>按 mode 必填</td><td>目标值和界</td></tr>
+        <tr><td class="q"><code>sigma</code></td><td>大于 0，和 x 同单位</td><td>必填</td><td>尺度 σ：偏差多大算“一个单位”</td></tr>
+        <tr><td class="q"><code>weight</code></td><td class="num">0.1 – 10</td><td class="num">1</td><td>权重 w</td></tr>
+        <tr><td class="q"><code>priority</code></td><td>task · preference</td><td>task</td><td>档位 π：task 是 10，preference 是 1</td></tr>
+        <tr><td class="q"><code>penalty</code></td><td>quadratic · huber · hard</td><td>quadratic</td><td>决定 ρ</td></tr>
+        <tr><td class="q"><code>profile</code> <code>t_ramp</code></td><td>hold · ramp_from_current；0.1–0.4 s</td><td>hold；0.15 s</td><td>目标是否平滑过渡</td></tr>
+        <tr><td class="q"><code>timing</code></td><td>running · terminal</td><td>running</td><td>running：25 步都算；terminal：只算窗口结束的那一步</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">这些字段全部由大模型填写。档位的倍数（10 和 1）、ρ 的形状、25 步的时域是系统固定的。</p>
+  </section>
+
+  <section id="l1">
+    <h2><span class="tag l1">L1</span>2 关节层 <code>level: "joint"</code></h2>
+    <p><strong>作用对象：</strong>机械臂的 7 个关节。每一项用 <code>joints</code> 选其中一个或几个（编号 1–7），约束这些关节各自的角度、转速或力矩。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>attr</th><th>物理量</th><th>单位</th><th>x 的取值</th><th>可用的 mode</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="q"><code>q</code></td><td>关节角</td><td class="unit">rad</td><td class="f">x = q<sub>j</sub></td><td>全部</td><td>目标和界会被裁剪到关节限位</td></tr>
+        <tr><td class="q"><code>dq</code></td><td>关节速度</td><td class="unit">rad/s</td><td class="f">x = q̇<sub>j</sub></td><td>全部</td><td>裁剪到速度限位</td></tr>
+        <tr><td class="q"><code>tau_act</code></td><td>电机要出的力矩（估计）</td><td class="unit">Nm</td><td class="f">x = [ M(q₀)·q̈ − τ<sub>ext</sub> ]<sub>j</sub></td><td>只能写区间</td><td>M 取窗口开始时的质量矩阵并冻结；重力由底层补偿，不计入</td></tr>
+        <tr><td class="q"><code>tau_ext</code></td><td>外力折到关节上的力矩</td><td class="unit">Nm</td><td class="f">x = [ J<sub>v</sub>ᵀ·(−F) ]<sub>j</sub></td><td>只能写区间</td><td>F 是末端对环境的力，由 L3 的接触模型预测；没有接触时为 0</td></tr>
+      </tbody>
+    </table></div>
+    <div class="who">
+      <div><h4>需要感知模块给的</h4><ul><li>不需要。这一层只看机械臂自身。</li></ul></div>
+      <div><h4>来自机器人自身的</h4><ul><li>关节角 <code>q</code>、关节速度 <code>q̇</code>（编码器）</li><li>质量矩阵 M(q)（动力学模型，<code>tau_act</code> 用）</li><li>接触力（<code>tau_ext</code> 用，来自 L3）</li></ul></div>
+      <div><h4>大模型定的</h4><ul><li>约束哪几个关节：<code>joints</code></li><li>约束哪个量：<code>attr</code></li><li>方式和数值：<code>mode</code>、<code>target</code>、<code>lb</code>、<code>ub</code></li><li>轻重：<code>sigma</code>、<code>weight</code>、<code>priority</code>、<code>penalty</code></li></ul></div>
+    </div>
+    <p class="note">典型用途：指定某个关节的角度；让肘部留在一段范围里；给关节转速、力矩加上限；用偏好档决定七个关节多出来的那一个自由度怎么摆。</p>
+  </section>
+
+  <section id="l2">
+    <h2><span class="tag l2">L2</span>3 末端运动层 <code>level: "tcp_motion"</code></h2>
+    <p><strong>作用对象：</strong>工具中心点 TCP（两根指尖正中间）的位置、姿态和速度。它们都相对某个参考坐标系 <code>frame</code> 来表达，向量类的量再用 <code>axes</code> 选分量。</p>
+    <p class="note">记号：p、R 是 TCP 在基座系下的位置和姿态；p<sub>f</sub>、R<sub>f</sub> 是 frame 的原点和姿态；v、ω 是 TCP 的线速度和角速度，等于雅可比乘关节速度。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>attr</th><th>物理量</th><th>单位</th><th>x 的取值</th><th>额外字段</th><th>可用的 mode</th></tr></thead>
+      <tbody>
+        <tr><td class="q"><code>pos</code></td><td>位置分量</td><td class="unit">m</td><td class="f">x = [ R<sub>f</sub>ᵀ·(p − p<sub>f</sub>) ]<sub>axes</sub></td><td><code>axes</code>：x y z 的子集</td><td>全部</td></tr>
+        <tr><td class="q"><code>pos_ball</code></td><td>到某一点的距离</td><td class="unit">m</td><td class="f">x = ‖ R<sub>f</sub>ᵀ·(p − p<sub>f</sub>) − c ‖</td><td><code>center</code> c、<code>radius</code></td><td>只有上界（x ≤ radius）</td></tr>
+        <tr><td class="q"><code>ori</code></td><td>姿态偏差</td><td class="unit">rad</td><td class="f">x = log( R<sub>tgt</sub>ᵀ·R<sub>f</sub>ᵀ·R )<sub>axes</sub></td><td><code>axes</code>：rx ry rz；<code>target</code> 写旋转向量或四元数</td><td>全部</td></tr>
+        <tr><td class="q"><code>ori_cone</code></td><td>工具轴与参考轴的夹角</td><td class="unit">rad</td><td class="f">x = arccos( (R<sub>f</sub>ᵀ·R·a<sub>tool</sub>) · a<sub>ref</sub> )</td><td><code>tool_axis</code>、<code>ref_axis</code></td><td>upper · range</td></tr>
+        <tr><td class="q"><code>lin_vel</code></td><td>线速度分量</td><td class="unit">m/s</td><td class="f">x = [ R<sub>f</sub>ᵀ·v ]<sub>axes</sub></td><td><code>axes</code>：x y z</td><td>全部</td></tr>
+        <tr><td class="q"><code>ang_vel</code></td><td>角速度分量</td><td class="unit">rad/s</td><td class="f">x = [ R<sub>f</sub>ᵀ·ω ]<sub>axes</sub></td><td><code>axes</code>：rx ry rz</td><td>全部</td></tr>
+        <tr><td class="q"><code>speed</code></td><td>线速度大小</td><td class="unit">m/s</td><td class="f">x = ‖v‖</td><td>无</td><td>upper · range</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note"><code>ori</code> 的 x 是一个旋转向量：方向是转轴，大小是转角。目标姿态写在 <code>target</code> 里，所以写成目标时残差就是 x 本身。</p>
+
+    <h3>可用的参考坐标系</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>frame</th><th>含义</th><th>谁提供</th></tr></thead>
+      <tbody>
+        <tr><td class="q"><code>base</code></td><td>机械臂基座，固定</td><td>固定</td></tr>
+        <tr><td class="q"><code>start</code></td><td>任务开始时 TCP 的位置，坐标轴与基座平行</td><td>机器人自身</td></tr>
+        <tr><td class="q"><code>start_tool</code></td><td>任务开始时 TCP 的位姿，主要用来表达“保持姿态”</td><td>机器人自身</td></tr>
+        <tr><td class="q"><code>tool</code></td><td>本窗口开始时 TCP 的位姿，每个窗口都变</td><td>机器人自身</td></tr>
+        <tr><td class="q"><code>object:名字</code></td><td>物体坐标系</td><td><strong>感知</strong></td></tr>
+        <tr><td class="q"><code>surface:名字</code></td><td>表面坐标系，原点在表面上，z 轴是表面朝外的法向</td><td><strong>感知</strong></td></tr>
+      </tbody>
+    </table></div>
+    <div class="who">
+      <div><h4>需要感知模块给的</h4><ul><li>物体的位姿：中心位置和长轴方向，用来建 <code>object</code> 坐标系</li><li>物体的尺寸：长、宽、顶面高度，用来定抓取高度和合爪宽度</li><li>表面的位置和法向：比如桌面高度，用来建 <code>surface</code> 坐标系和工作盒子的下界</li><li>周围其它物体的位置：用来收紧工作盒子</li></ul></div>
+      <div><h4>来自机器人自身的</h4><ul><li>TCP 的位置、姿态、速度：由关节角经正运动学和雅可比算出</li><li><code>start</code>、<code>start_tool</code>、<code>tool</code> 三个坐标系</li></ul></div>
+      <div><h4>大模型定的</h4><ul><li>约束哪个量、相对哪个坐标系、哪几个分量：<code>attr</code>、<code>frame</code>、<code>axes</code></li><li>方式和数值：<code>mode</code>、<code>target</code>、<code>lb</code>、<code>ub</code>、<code>center</code>、<code>radius</code>、<code>ref_axis</code>、<code>tool_axis</code></li><li>轻重和过渡：<code>sigma</code>、<code>weight</code>、<code>priority</code>、<code>penalty</code>、<code>profile</code></li></ul></div>
+    </div>
+  </section>
+
+  <section id="l3">
+    <h2><span class="tag l3">L3</span>4 末端力层 <code>level: "tcp_force"</code></h2>
+    <p><strong>作用对象：</strong>TCP 与环境接触的地方，机器人对环境施加的力。力沿一根“力轴”分成两部分：沿力轴的法向力 F<sub>n</sub>（压为正），和垂直于力轴的切向力 F<sub>t</sub>（摩擦力）。</p>
+    <p>力轴只支持一根：<code>frame</code> 是某个表面时取表面的法向（压向表面），是 <code>tool</code> 时取工具 z 轴（沿工具往前推）。规格里只要有这根轴上的 <code>force</code> 项，执行层就在这个方向上变软、由力来管，其余方向照常按位置控制。</p>
+
+    <h3>力是怎么预测的</h3>
+    <p>规划器要给未来 0.5 秒的每条候选轨迹算出接触力，用的是一个串联弹簧模型：</p>
+    <div class="eq">d = n · p<sub>ref</sub> − s<sub>n</sub><span class="c">　　　　　　　　参考位置沿力轴压进表面的深度</span><br>
+      u = k<sub>r</sub>·d + f<sub>ff</sub><span class="c">　　　　　　　　　执行层弹簧的力 + 前馈力</span><br>
+      F<sub>n</sub> = max(u, 0) · k<sub>e</sub> / (k<sub>r</sub> + k<sub>e</sub>)<span class="c">　　法向力</span><br>
+      F<sub>t</sub> = μ · F<sub>n</sub> · v<sub>t</sub> / (‖v<sub>t</sub>‖ + 0.002)<span class="c">　　切向力，v<sub>t</sub> 是垂直于力轴的速度</span></div>
+    <p class="note">n 是力轴方向；s<sub>n</sub> 是表面位置，k<sub>e</sub> 是环境刚度，μ 是摩擦系数，这三个量由实测的力和位置在线估计；k<sub>r</sub> 是执行层在力轴上的刚度，固定；f<sub>ff</sub> 是规划器给的前馈力，有力轴时它是决策变量多出来的一维。</p>
+
+    <div class="scroll"><table>
+      <thead><tr><th>attr</th><th>物理量</th><th>单位</th><th>x 的取值</th><th>额外字段</th><th>可用的 mode</th></tr></thead>
+      <tbody>
+        <tr><td class="q"><code>force</code></td><td>力的分量</td><td class="unit">N</td><td class="f">z：x = F<sub>n</sub><br>x、y：x = [ R<sub>f</sub>ᵀ·F<sub>t</sub> ]<sub>x,y</sub></td><td><code>axes</code>；frame 为 tool 时只能选 z</td><td>z：全部<br>x、y：只能写区间</td></tr>
+        <tr><td class="q"><code>force_norm</code></td><td>接触力的大小</td><td class="unit">N</td><td class="f">x = √( F<sub>n</sub>² + ‖F<sub>t</sub>‖² )</td><td>无</td><td>upper · range</td></tr>
+        <tr><td class="q"><code>torque</code></td><td>末端力矩</td><td class="unit">Nm</td><td class="f">x ≡ 0</td><td><code>axes</code>：rx ry rz</td><td>upper · range</td></tr>
+        <tr><td class="q"><code>friction_ratio</code></td><td>切向力与法向力之比</td><td class="unit">–</td><td class="f">x = ‖F<sub>t</sub>‖ / (F<sub>n</sub> + 0.5)</td><td>无</td><td>只有上界</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="plain">
+      <li>还没接触时，<code>force</code> 的 z 分量取 u 的负值而不是 0，这样“离表面越近代价越小”，机械臂会自己朝表面靠过去，速度上限 2 cm/s。</li>
+      <li><code>force_norm</code> 写了上界、而规格里没有力轴时，它被当作接触保护的阈值：实测接触力一超过就原地停住。</li>
+      <li><code>torque</code> 目前没有预测模型，取值恒为 0，写了只做格式检查，不起约束作用。</li>
+      <li>力的 σ 小于 1 N 时自动抬到 1 N，否则压力会振荡。</li>
+      <li>力轴方向上不能同时写位置目标，否则整份规格被拒；一份规格里的力项只能用同一个 frame。</li>
+    </ul>
+    <div class="who">
+      <div><h4>需要感知模块给的</h4><ul><li>表面坐标系：表面上的一个点和法向，作为“接触大约在哪”的初值</li><li>实测的接触力：仿真里取接触力；真机取机器人估计的末端外力，去掉零偏后使用</li></ul></div>
+      <div><h4>运行中在线估计的</h4><ul><li>表面的实际位置 s<sub>n</sub>：碰上之后由实测位置和力修正</li><li>环境刚度 k<sub>e</sub>：由位置变化和力变化的比值估计</li><li>摩擦系数 μ：滑动时由切向力和法向力的比值估计</li></ul></div>
+      <div><h4>大模型定的</h4><ul><li>压多大的力、力的上限：<code>force</code> 的 <code>target</code>、<code>ub</code></li><li>接触力保护阈值：<code>force_norm</code> 的 <code>ub</code></li><li>摩擦比上限：<code>friction_ratio</code> 的 <code>ub</code></li><li>相对哪个表面：<code>frame</code></li><li>轻重：<code>sigma</code>、<code>weight</code>、<code>penalty</code></li></ul></div>
+    </div>
+    <p class="note">系统固定、大模型改不了的：力轴上的刚度、判定接触和分离的阈值（3 N 和 1.5 N）、接触前靠近的速度上限、力的积分增益。真机上这一层走导纳实现，还没有做过触碰标定，目前只在仿真里验证过。</p>
+
+    <h3>不进代价函数的输出</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>字段</th><th>内容</th><th>处理方式</th></tr></thead>
+      <tbody>
+        <tr><td class="q"><code>gripper</code></td><td>目标开度 0–0.08 m，可带夹持力</td><td>规格被采用时直接执行。感知需要给物体的宽度，用来判断夹没夹住</td></tr>
+        <tr><td class="q"><code>done</code> <code>memo</code> <code>intent</code></td><td>完成标志、给下一次的备忘、这一步的说明</td><td>不影响运动；完成标志由程序用实测数据核对</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="fixed">
+    <h2>5 固定安全项</h2>
+    <p>下面这些每个窗口都在，不来自大模型，它看不到也关不掉。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>项</th><th>约束</th><th>σ</th><th>类型</th></tr></thead>
+      <tbody>
+        <tr><td>关节限位</td><td class="f">q<sub>min</sub> + 0.1 ≤ q ≤ q<sub>max</sub> − 0.1</td><td class="num">0.05 rad</td><td><span class="chip no">硬</span></td></tr>
+        <tr><td>关节速度</td><td class="f">|q̇| ≤ α·q̇<sub>max</sub><span class="sub">α：仿真 0.8，真机 0.15</span></td><td class="num">0.1 rad/s</td><td><span class="chip no">硬</span></td></tr>
+        <tr><td>关节加速度</td><td class="f">|q̈| ≤ β·q̈<sub>max</sub><span class="sub">β：仿真 0.8，真机 0.3</span></td><td class="num">1.0 rad/s²</td><td><span class="chip no">硬</span></td></tr>
+        <tr><td>工作空间</td><td class="f">lb ≤ p ≤ ub<span class="sub">真机上是物体四周的盒子</span></td><td class="num">0.01 m</td><td><span class="chip no">硬</span></td></tr>
+        <tr><td>末端速度</td><td class="f">‖v‖ ≤ v<sub>max</sub><span class="sub">仿真 0.5 m/s，真机 0.13 m/s；有力轴时 0.1 m/s</span></td><td class="num">0.01 m/s</td><td><span class="chip no">硬</span></td></tr>
+        <tr><td>接触前的靠近速度</td><td class="f">n · v ≤ 0.02 m/s<span class="sub">只在有力轴且还没接触时</span></td><td class="num">0.01 m/s</td><td><span class="chip no">硬</span></td></tr>
+        <tr><td>远离奇异</td><td class="f">( max(0.03 − m, 0) / σ )²，m = √det(J·Jᵀ)</td><td class="num">0.01</td><td><span class="chip idle">软</span></td></tr>
+        <tr><td>平滑</td><td class="f">‖q̇<sub>k</sub> − q̇<sub>k−1</sub>‖² / σ²</td><td class="num">0.05 rad/s</td><td><span class="chip idle">软</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">真机流程里脚本还会每个窗口追加三项：工具轴偏离竖直不超过 0.08 rad（硬）、限速随高度变化（硬）、第 3 关节靠近 0（偏好）。</p>
+  </section>
+
+  <section id="total">
+    <h2>6 总代价与优先级</h2>
+    <p>每条候选轨迹得到三个数：</p>
+    <div class="eq">J = Σ<sub>规格里不是 hard 的项</sub> c　+　100 · ( 平滑 + 奇异 )<br>
+      V<sub>规格</sub> = Σ<sub>规格里的 hard 项</sub> v<br>
+      V<sub>固定</sub> = Σ<sub>固定的硬约束</sub> v</div>
+    <p>比较两条候选时按字典序：先比 V<sub>固定</sub>，小的一定更好；相同再比 V<sub>规格</sub>；都相同才比 J。所以优先级从高到低一共四档：</p>
+    <ol class="tiers">
+      <li><strong>固定硬约束</strong>：关节限位、速度、加速度、工作空间、末端速度。</li>
+      <li><strong>规格里的 hard 项</strong>：大模型标成 hard 的区间和上下界。</li>
+      <li><strong>task 档的加权项</strong>：档位 10。同一档内部按 w / σ² 的大小互相权衡。</li>
+      <li><strong>preference 档的加权项</strong>：档位 1。和 task 档加在同一个 J 里，但弱十倍，只在不妨碍 task 项时起作用。</li>
+    </ol>
+    <p class="note">前两档之间、它们与后两档之间没有权重可调，是严格的先后。大模型分配优先级的手段只有三个：把一项标成 hard、选 task 还是 preference、调 weight 和 sigma。</p>
+  </section>
+
+  <section id="matrix">
+    <h2>7 感知与大模型的分工</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>层</th><th>作用对象</th><th>属性项</th><th>感知模块要给的</th><th>机器人自身给的</th><th>大模型定的</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag l1">L1</span></td><td>7 个关节</td><td>角度、转速、电机力矩、外力矩</td><td>无</td><td><code>q</code>、<code>q̇</code>、质量矩阵</td><td>哪几个关节、目标或界、轻重</td></tr>
+        <tr><td><span class="tag l2">L2</span></td><td>TCP 的位姿和速度</td><td>位置、到点距离、姿态、轴夹角、线速度、角速度、速度大小</td><td>物体位姿和尺寸、表面位置和法向、周围物体的位置</td><td>TCP 位姿和速度、起始位姿</td><td>相对哪个坐标系、哪些分量、目标或界、轻重、是否平滑过渡</td></tr>
+        <tr><td><span class="tag l3">L3</span></td><td>TCP 与环境之间的力</td><td>法向力和切向力、合力大小、力矩、摩擦比</td><td>表面坐标系、实测接触力</td><td>在线估计的表面位置、刚度、摩擦系数</td><td>压多大的力、各种力的上限、轻重</td></tr>
+        <tr><td>夹爪</td><td>两根手指</td><td>开度、夹持力</td><td>物体宽度</td><td>实测开度、是否夹住</td><td>何时开合、夹持力</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="case">
+    <h2>8 案例：夹着马克笔压在桌面上匀速推</h2>
+    <p>这个案例在仿真里做：桌面上有一根马克笔大小的长方体（135 × 24 × 24 mm，20 g）。抓起、压到桌面这两步用手写规格完成，然后把下面这段任务文字连同当时的状态交给 Gemini（flash-lite），让它为“压着推过去”这一个动作写一份规格。</p>
+    <p class="note">为了让模板里的每一个量都出现，任务文字给每个量都安排了一条要求，并且明说了要全部用上。提示词是真机在用的那份，另外补了四个平时没有告诉它的量（<code>tau_act</code>、<code>tau_ext</code>、<code>torque</code>、<code>friction_ratio</code>）的写法。</p>
+
+    <h3>8.1 给大模型的任务</h3>
+    <pre class="wrap">夹爪已经夹住一支马克笔(长 135 mm、粗 24 mm,长轴沿基座 x 方向),笔的底面已经压在桌面 surface:table 上,现在的压力约 5 N。start 坐标系的原点就是 TCP 现在的位置。
+动作:保持压力,把笔贴着桌面沿基座 -y 方向匀速推 8 cm(到 start 下 y = -0.08 为止),到终点后停住、继续保持压力。只写这一个动作的规格,同一份规格会被反复使用直到推到终点,所以要保证到了终点会自己停住。全部要求:
+1. 力:笔压桌面的法向力 5 N,任何时候不超过 8 N;接触力的合力大小不超过 10 N;切向力与法向力之比不超过 0.6;末端力矩每个分量不超过 ±1 Nm。
+2. 运动:沿 -y 的速度 2 cm/s;x 方向偏离起点不超过 ±4 mm;TCP 离起点的距离不超过 10 cm;TCP 速度大小不超过 4 cm/s;末端角速度每个分量不超过 ±0.1 rad/s。
+3. 姿态:保持起始姿态;工具轴(工具 z 轴)和竖直向下方向的夹角不超过 5°(0.087 rad)。
+4. 关节:第 4 关节保持在 [-2.89, -2.19] rad 以内;每个关节的速度不超过 ±0.3 rad/s;第 1–4 关节电机力矩不超过 ±25 Nm、第 5–7 关节不超过 ±6 Nm;外力折到各关节的力矩不超过 ±6 Nm;第 3 关节尽量靠近 0.09 rad(这一条只是偏好,不能妨碍前面的要求)。
+这个动作要把模板三层的每一个量都用上:joint 的 q、dq、tau_act、tau_ext;tcp_motion 的 pos、pos_ball、ori、ori_cone、lin_vel、ang_vel、speed;tcp_force 的 force、force_norm、torque、friction_ratio,各至少一项。哪些写成 hard、哪些是 task、哪些是 preference,weight 和 sigma 取多少,由你根据上面要求的轻重来定。</pre>
+    <p class="note">同时给它的还有：TCP 的位置姿态和速度、七个关节的角度和速度、夹爪状态、实测的力、六个可用坐标系（base、start、start_tool、tool、surface:table、object:marker）。</p>
+
+    <h3>8.2 大模型的输出</h3>
+    <p>第一次回答的 <code>ori_cone</code> 一项漏了 <code>ref_axis</code>，整份被拒；把原因告诉它之后，第二次的 19 项全部通过编译。下面是第二次回答里的全部代价项（原文）。</p>
+    <pre>[
+ {&quot;id&quot;: &quot;push_force_z&quot;, &quot;level&quot;: &quot;tcp_force&quot;, &quot;attr&quot;: &quot;force&quot;, &quot;frame&quot;: &quot;surface:table&quot;, &quot;axes&quot;: [&quot;z&quot;], &quot;mode&quot;: &quot;target&quot;, &quot;target&quot;: [5.0], &quot;sigma&quot;: 1.0, &quot;weight&quot;: 4.0},
+ {&quot;id&quot;: &quot;force_z_upper&quot;, &quot;level&quot;: &quot;tcp_force&quot;, &quot;attr&quot;: &quot;force&quot;, &quot;frame&quot;: &quot;surface:table&quot;, &quot;axes&quot;: [&quot;z&quot;], &quot;mode&quot;: &quot;upper&quot;, &quot;ub&quot;: [8.0], &quot;sigma&quot;: 1.0, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;force_norm_limit&quot;, &quot;level&quot;: &quot;tcp_force&quot;, &quot;attr&quot;: &quot;force_norm&quot;, &quot;frame&quot;: &quot;surface:table&quot;, &quot;mode&quot;: &quot;upper&quot;, &quot;ub&quot;: 10.0, &quot;sigma&quot;: 1.0, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;friction_limit&quot;, &quot;level&quot;: &quot;tcp_force&quot;, &quot;attr&quot;: &quot;friction_ratio&quot;, &quot;frame&quot;: &quot;surface:table&quot;, &quot;mode&quot;: &quot;upper&quot;, &quot;ub&quot;: 0.6, &quot;sigma&quot;: 0.05, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;torque_limit&quot;, &quot;level&quot;: &quot;tcp_force&quot;, &quot;attr&quot;: &quot;torque&quot;, &quot;frame&quot;: &quot;surface:table&quot;, &quot;axes&quot;: [&quot;rx&quot;, &quot;ry&quot;, &quot;rz&quot;], &quot;mode&quot;: &quot;range&quot;, &quot;lb&quot;: [-1.0, -1.0, -1.0], &quot;ub&quot;: [1.0, 1.0, 1.0], &quot;sigma&quot;: 0.1, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;vel_y_drive&quot;, &quot;level&quot;: &quot;tcp_motion&quot;, &quot;attr&quot;: &quot;lin_vel&quot;, &quot;frame&quot;: &quot;start&quot;, &quot;axes&quot;: [&quot;y&quot;], &quot;mode&quot;: &quot;target&quot;, &quot;target&quot;: [-0.02], &quot;sigma&quot;: 0.01, &quot;weight&quot;: 3.0},
+ {&quot;id&quot;: &quot;pos_y_stop&quot;, &quot;level&quot;: &quot;tcp_motion&quot;, &quot;attr&quot;: &quot;pos&quot;, &quot;frame&quot;: &quot;start&quot;, &quot;axes&quot;: [&quot;y&quot;], &quot;mode&quot;: &quot;lower&quot;, &quot;lb&quot;: [-0.08], &quot;sigma&quot;: 0.005, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;pos_x_range&quot;, &quot;level&quot;: &quot;tcp_motion&quot;, &quot;attr&quot;: &quot;pos&quot;, &quot;frame&quot;: &quot;start&quot;, &quot;axes&quot;: [&quot;x&quot;], &quot;mode&quot;: &quot;range&quot;, &quot;lb&quot;: [-0.004], &quot;ub&quot;: [0.004], &quot;sigma&quot;: 0.002, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;pos_ball_limit&quot;, &quot;level&quot;: &quot;tcp_motion&quot;, &quot;attr&quot;: &quot;pos_ball&quot;, &quot;frame&quot;: &quot;start&quot;, &quot;center&quot;: [0.0, 0.0, 0.0], &quot;radius&quot;: 0.1, &quot;mode&quot;: &quot;upper&quot;, &quot;ub&quot;: 0.1, &quot;sigma&quot;: 0.005, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;ori_hold&quot;, &quot;level&quot;: &quot;tcp_motion&quot;, &quot;attr&quot;: &quot;ori&quot;, &quot;frame&quot;: &quot;start_tool&quot;, &quot;axes&quot;: [&quot;rx&quot;, &quot;ry&quot;, &quot;rz&quot;], &quot;mode&quot;: &quot;target&quot;, &quot;target&quot;: [0.0, 0.0, 0.0], &quot;sigma&quot;: 0.02, &quot;weight&quot;: 4.0},
+ {&quot;id&quot;: &quot;ori_cone_limit&quot;, &quot;level&quot;: &quot;tcp_motion&quot;, &quot;attr&quot;: &quot;ori_cone&quot;, &quot;frame&quot;: &quot;base&quot;, &quot;ref_axis&quot;: [0.0, 0.0, -1.0], &quot;tool_axis&quot;: [0.0, 0.0, 1.0], &quot;mode&quot;: &quot;upper&quot;, &quot;ub&quot;: 0.087, &quot;sigma&quot;: 0.01, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;speed_limit&quot;, &quot;level&quot;: &quot;tcp_motion&quot;, &quot;attr&quot;: &quot;speed&quot;, &quot;frame&quot;: &quot;base&quot;, &quot;mode&quot;: &quot;upper&quot;, &quot;ub&quot;: 0.04, &quot;sigma&quot;: 0.005, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;ang_vel_limit&quot;, &quot;level&quot;: &quot;tcp_motion&quot;, &quot;attr&quot;: &quot;ang_vel&quot;, &quot;frame&quot;: &quot;start_tool&quot;, &quot;axes&quot;: [&quot;rx&quot;, &quot;ry&quot;, &quot;rz&quot;], &quot;mode&quot;: &quot;range&quot;, &quot;lb&quot;: [-0.1, -0.1, -0.1], &quot;ub&quot;: [0.1, 0.1, 0.1], &quot;sigma&quot;: 0.02, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;j4_range&quot;, &quot;level&quot;: &quot;joint&quot;, &quot;attr&quot;: &quot;q&quot;, &quot;joints&quot;: [4], &quot;mode&quot;: &quot;range&quot;, &quot;lb&quot;: [-2.89], &quot;ub&quot;: [-2.19], &quot;sigma&quot;: 0.05, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;j3_pref&quot;, &quot;level&quot;: &quot;joint&quot;, &quot;attr&quot;: &quot;q&quot;, &quot;joints&quot;: [3], &quot;mode&quot;: &quot;target&quot;, &quot;target&quot;: [0.09], &quot;sigma&quot;: 0.05, &quot;weight&quot;: 0.5, &quot;priority&quot;: &quot;preference&quot;},
+ {&quot;id&quot;: &quot;dq_limit&quot;, &quot;level&quot;: &quot;joint&quot;, &quot;attr&quot;: &quot;dq&quot;, &quot;joints&quot;: [1, 2, 3, 4, 5, 6, 7], &quot;mode&quot;: &quot;range&quot;, &quot;lb&quot;: [-0.3, -0.3, -0.3, -0.3, -0.3, -0.3, -0.3], &quot;ub&quot;: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3], &quot;sigma&quot;: 0.05, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;tau_act_limit&quot;, &quot;level&quot;: &quot;joint&quot;, &quot;attr&quot;: &quot;tau_act&quot;, &quot;joints&quot;: [1, 2, 3, 4], &quot;mode&quot;: &quot;range&quot;, &quot;lb&quot;: [-25.0, -25.0, -25.0, -25.0], &quot;ub&quot;: [25.0, 25.0, 25.0, 25.0], &quot;sigma&quot;: 2.0, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;tau_act_limit_upper&quot;, &quot;level&quot;: &quot;joint&quot;, &quot;attr&quot;: &quot;tau_act&quot;, &quot;joints&quot;: [5, 6, 7], &quot;mode&quot;: &quot;range&quot;, &quot;lb&quot;: [-6.0, -6.0, -6.0], &quot;ub&quot;: [6.0, 6.0, 6.0], &quot;sigma&quot;: 1.0, &quot;penalty&quot;: &quot;hard&quot;},
+ {&quot;id&quot;: &quot;tau_ext_limit&quot;, &quot;level&quot;: &quot;joint&quot;, &quot;attr&quot;: &quot;tau_ext&quot;, &quot;joints&quot;: [1, 2, 3, 4, 5, 6, 7], &quot;mode&quot;: &quot;range&quot;, &quot;lb&quot;: [-6.0, -6.0, -6.0, -6.0, -6.0, -6.0, -6.0], &quot;ub&quot;: [6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0], &quot;sigma&quot;: 1.0, &quot;penalty&quot;: &quot;hard&quot;}
+]</pre>
+    <p class="note">编译器给了一条告警：<code>torque</code> 没有预测模型，这一项恒为 0。</p>
+
+    <h3>8.3 把它写成一个总代价函数</h3>
+    <p>19 项里有 4 项进加权和，15 项是硬约束。这份规格等价于：</p>
+    <div class="eq"><span class="c">在未来 0.5 秒的 25 步上，最小化</span><br>
+      J = 40 · Σ ( (F<sub>n</sub> − 5) / 1 )²<span class="c">　　　　　　　　　压力靠近 5 N</span><br>
+      　+ 30 · Σ ( (v<sub>y</sub> + 0.02) / 0.01 )²<span class="c">　　　　　　　沿 −y 的速度靠近 2 cm/s</span><br>
+      　+ 40 · Σ ‖ θ / 0.02 ‖²<span class="c">　　　　　　　　　　　姿态偏差 θ 靠近 0</span><br>
+      　+ 0.5 · Σ ( (q<sub>3</sub> − 0.09) / 0.05 )²<span class="c">　　　　　　第 3 关节靠近 0.09 rad（偏好）</span><br>
+      　+ 100 · ( 平滑 + 奇异 )<span class="c">　　　　　　　　　　固定项</span><br>
+      <span class="c">并且优先满足</span><br>
+      F<sub>n</sub> ≤ 8　　√(F<sub>n</sub>² + ‖F<sub>t</sub>‖²) ≤ 10　　‖F<sub>t</sub>‖ / (F<sub>n</sub> + 0.5) ≤ 0.6　　|力矩| ≤ 1<br>
+      y ≥ −0.08　　|x| ≤ 0.004　　‖p − p<sub>start</sub>‖ ≤ 0.10　　‖v‖ ≤ 0.04　　|ω| ≤ 0.1　　工具轴夹角 ≤ 0.087<br>
+      −2.89 ≤ q<sub>4</sub> ≤ −2.19　　|q̇<sub>1…7</sub>| ≤ 0.3　　|τ<sub>act,1…4</sub>| ≤ 25　　|τ<sub>act,5…7</sub>| ≤ 6　　|τ<sub>ext,1…7</sub>| ≤ 6<br>
+      <span class="c">以及第 5 节的固定硬约束</span></div>
+
+    <h3>8.4 逐项拆解</h3>
+    <p class="note">“推到一半时”取的是第 8 个窗口结束的时刻：已经推了 61 mm，压力 5.6 N。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>层</th><th>名字</th><th>量</th><th>约束</th><th>档</th><th>σ</th><th>系数</th><th>推到一半时的实测值</th><th>全程</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag l3">L3</span></td><td class="q"><code>push_force_z</code></td><td>force z，相对桌面</td><td class="num">目标 5 N</td><td>task</td><td class="num">1 N</td><td class="num">40</td><td class="num">5.57 N</td><td>稳定段 5–6 N，起步后掉过压</td></tr>
+        <tr><td><span class="tag l3">L3</span></td><td class="q"><code>force_z_upper</code></td><td>force z</td><td class="num">≤ 8 N</td><td>hard</td><td class="num">1 N</td><td>–</td><td class="num">5.57 N</td><td><span class="chip part">超过 0.05 s</span> 最大 8.29 N</td></tr>
+        <tr><td><span class="tag l3">L3</span></td><td class="q"><code>force_norm_limit</code></td><td>force_norm</td><td class="num">≤ 10 N</td><td>hard</td><td class="num">1 N</td><td>–</td><td class="num">5.84 N</td><td><span class="chip ok">守住</span> 最大 8.67 N</td></tr>
+        <tr><td><span class="tag l3">L3</span></td><td class="q"><code>friction_limit</code></td><td>friction_ratio</td><td class="num">≤ 0.6</td><td>hard</td><td class="num">0.05</td><td>–</td><td class="num">0.285</td><td><span class="chip ok">守住</span> 最大 0.29</td></tr>
+        <tr><td><span class="tag l3">L3</span></td><td class="q"><code>torque_limit</code></td><td>torque rx ry rz</td><td class="num">±1 Nm</td><td>hard</td><td class="num">0.1 Nm</td><td>–</td><td class="num">0（无模型）</td><td><span class="chip idle">不起作用</span></td></tr>
+        <tr><td><span class="tag l2">L2</span></td><td class="q"><code>vel_y_drive</code></td><td>lin_vel y，相对 start</td><td class="num">目标 −0.02 m/s</td><td>task</td><td class="num">0.01 m/s</td><td class="num">30</td><td class="num">−0.0184 m/s</td><td>稳定段 18–20 mm/s</td></tr>
+        <tr><td><span class="tag l2">L2</span></td><td class="q"><code>pos_y_stop</code></td><td>pos y</td><td class="num">≥ −0.08 m</td><td>hard</td><td class="num">0.005 m</td><td>–</td><td class="num">−0.061 m</td><td><span class="chip ok">守住</span> 停在 −0.0782 m</td></tr>
+        <tr><td><span class="tag l2">L2</span></td><td class="q"><code>pos_x_range</code></td><td>pos x</td><td class="num">±0.004 m</td><td>hard</td><td class="num">0.002 m</td><td>–</td><td class="num">0.0011 m</td><td><span class="chip part">越界 0.66 s</span> 最大 7.7 mm</td></tr>
+        <tr><td><span class="tag l2">L2</span></td><td class="q"><code>pos_ball_limit</code></td><td>pos_ball，球心在起点</td><td class="num">≤ 0.10 m</td><td>hard</td><td class="num">0.005 m</td><td>–</td><td class="num">0.061 m</td><td><span class="chip ok">守住</span> 最大 0.079 m</td></tr>
+        <tr><td><span class="tag l2">L2</span></td><td class="q"><code>ori_hold</code></td><td>ori，相对 start_tool</td><td class="num">目标 [0, 0, 0]</td><td>task</td><td class="num">0.02 rad</td><td class="num">40</td><td class="num">偏 0.0087 rad</td><td>全程 0.016 rad 以内</td></tr>
+        <tr><td><span class="tag l2">L2</span></td><td class="q"><code>ori_cone_limit</code></td><td>ori_cone，工具 z 对竖直向下</td><td class="num">≤ 0.087 rad</td><td>hard</td><td class="num">0.01 rad</td><td>–</td><td class="num">0.0115 rad</td><td><span class="chip ok">守住</span> 最大 0.016 rad</td></tr>
+        <tr><td><span class="tag l2">L2</span></td><td class="q"><code>speed_limit</code></td><td>speed</td><td class="num">≤ 0.04 m/s</td><td>hard</td><td class="num">0.005 m/s</td><td>–</td><td class="num">0.0185 m/s</td><td><span class="chip ok">守住</span> 最大 0.036 m/s</td></tr>
+        <tr><td><span class="tag l2">L2</span></td><td class="q"><code>ang_vel_limit</code></td><td>ang_vel rx ry rz</td><td class="num">±0.1 rad/s</td><td>hard</td><td class="num">0.02 rad/s</td><td>–</td><td class="num">0.002 rad/s</td><td><span class="chip ok">守住</span> 最大 0.056 rad/s</td></tr>
+        <tr><td><span class="tag l1">L1</span></td><td class="q"><code>j4_range</code></td><td>q，关节 4</td><td class="num">[−2.89, −2.19] rad</td><td>hard</td><td class="num">0.05 rad</td><td>–</td><td class="num">−2.567 rad</td><td><span class="chip ok">守住</span> −2.573 到 −2.540</td></tr>
+        <tr><td><span class="tag l1">L1</span></td><td class="q"><code>j3_pref</code></td><td>q，关节 3</td><td class="num">目标 0.09 rad</td><td>preference</td><td class="num">0.05 rad</td><td class="num">0.5</td><td class="num">0.084 rad</td><td>0.065 到 0.145 rad</td></tr>
+        <tr><td><span class="tag l1">L1</span></td><td class="q"><code>dq_limit</code></td><td>dq，关节 1–7</td><td class="num">±0.3 rad/s</td><td>hard</td><td class="num">0.05 rad/s</td><td>–</td><td class="num">最大 0.075 rad/s</td><td><span class="chip ok">守住</span> 最大 0.09 rad/s</td></tr>
+        <tr><td><span class="tag l1">L1</span></td><td class="q"><code>tau_act_limit</code></td><td>tau_act，关节 1–4</td><td class="num">±25 Nm</td><td>hard</td><td class="num">2 Nm</td><td>–</td><td class="num">最大 2.46 Nm</td><td><span class="chip ok">守住</span></td></tr>
+        <tr><td><span class="tag l1">L1</span></td><td class="q"><code>tau_act_limit_upper</code></td><td>tau_act，关节 5–7</td><td class="num">±6 Nm</td><td>hard</td><td class="num">1 Nm</td><td>–</td><td class="num">最大 0.50 Nm</td><td><span class="chip ok">守住</span></td></tr>
+        <tr><td><span class="tag l1">L1</span></td><td class="q"><code>tau_ext_limit</code></td><td>tau_ext，关节 1–7</td><td class="num">±6 Nm</td><td>hard</td><td class="num">1 Nm</td><td>–</td><td class="num">最大 2.46 Nm</td><td><span class="chip ok">守住</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">三层 15 个量全部出现：L1 的 4 个量用了 6 项，L2 的 7 个量用了 8 项，L3 的 4 个量用了 5 项。</p>
+
+    <h3>8.5 大模型是怎么分配优先级的</h3>
+    <ul class="plain">
+      <li><strong>按任务原文的措辞分档。</strong>原文里说“不超过”“以内”“为止”的 15 条，它全部写成 hard；说“5 N”“2 cm/s”“保持起始姿态”的 3 条，写成 task 档的目标；说“尽量”“只是偏好”的 1 条，写成 preference。</li>
+      <li><strong>task 档内部用 weight 和 sigma 定轻重。</strong>压力 w = 4、σ = 1 N；姿态 w = 4、σ = 0.02 rad；速度 w = 3、σ = 0.01 m/s。换算下来，压力差 1 N、速度差 1.15 cm/s、姿态歪 1.1°，这三者的代价相等。压力和姿态略重于速度。</li>
+      <li><strong>偏好项弱得多。</strong>第 3 关节偏 0.05 rad 的代价是 0.5，而压力差 1 N 的代价是 40，相差 80 倍。它只在其余各项都差不多时才左右结果。</li>
+      <li><strong>硬约束的界直接取任务给的上限。</strong>提示词建议取上限的 60–70% 留出余量，它没有照做，所以实测值一旦贴近上限就会越界。</li>
+      <li><strong>硬约束的 σ 决定越界后恶化得多快。</strong>它给位置范围 2 mm、摩擦比 0.05、力 1 N，量级和各自的界相称。</li>
+      <li><strong>驱动和停止分开写。</strong>速度目标负责“往 −y 走”，y 的硬下界负责“到 −8 cm 停住”。同一份规格反复使用，到终点后速度项仍在，但越不过硬下界。</li>
+      <li><strong>力和位置互补。</strong>z 方向只有力的项，没有位置项；x、y 方向只有位置和速度的项。这是模板的规定，它遵守了。</li>
+    </ul>
+    <p class="note">它的权重和尺度基本是提示词里的常用值，真正由它判断的是“哪条是硬约束、哪条是目标、哪条是偏好”。</p>
+
+    <h3>8.6 在仿真里执行的结果</h3>
+    <p>同一份规格连续用了 17 个窗口（8.5 秒），没有再问大模型。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>要求</th><th>实测</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr><td>推到 −8 cm 停住</td><td>停在 −78.2 mm，没有越过；笔跟着走了同样的距离，没有在夹爪里打滑</td><td><span class="chip ok">满足</span></td></tr>
+        <tr><td>压力 5 N</td><td>稳定段 5–6 N；起步后约 0.7 秒压力掉到 1 N 以下，笔短暂离开桌面约 1.5 mm</td><td><span class="chip part">稳定段满足</span></td></tr>
+        <tr><td>压力不超过 8 N</td><td>最大 8.29 N，超过的时间 0.05 秒</td><td><span class="chip part">短暂越界</span></td></tr>
+        <tr><td>沿 −y 速度 2 cm/s</td><td>稳定段 18–20 mm/s；算上起步的停顿，全程平均 14.3 mm/s</td><td><span class="chip part">稳定段满足</span></td></tr>
+        <tr><td>x 偏离不超过 ±4 mm</td><td>最大 7.7 mm，越界 0.66 秒，都在起步那一段</td><td><span class="chip part">起步时越界</span></td></tr>
+        <tr><td>合力不超过 10 N</td><td>最大 8.67 N</td><td><span class="chip ok">满足</span></td></tr>
+        <tr><td>摩擦比不超过 0.6</td><td>最大 0.29</td><td><span class="chip ok">满足</span></td></tr>
+        <tr><td>离起点不超过 10 cm、速度不超过 4 cm/s、角速度不超过 0.1 rad/s</td><td>最大 7.9 cm、3.6 cm/s、0.056 rad/s</td><td><span class="chip ok">满足</span></td></tr>
+        <tr><td>姿态保持、工具轴夹角不超过 0.087 rad</td><td>最大 0.016 rad</td><td><span class="chip ok">满足</span></td></tr>
+        <tr><td>关节 4 的范围、关节速度、电机力矩、外力矩</td><td>都在界内，离界很远</td><td><span class="chip ok">满足</span></td></tr>
+        <tr><td>末端力矩不超过 ±1 Nm</td><td>没有预测模型，这一条实际没有被约束</td><td><span class="chip idle">不起作用</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>8.7 和只写必要项的规格对比</h3>
+    <p>同一个动作，我另写了一份只有 6 项的规格（压力目标、压力上限、速度目标、终点硬界、x 范围、姿态保持）跑了一遍：</p>
+    <div class="scroll"><table>
+      <thead><tr><th>指标</th><th>6 项，手写</th><th>19 项，大模型</th></tr></thead>
+      <tbody>
+        <tr><td>全程平均速度</td><td class="num">18.4 mm/s</td><td class="num">14.3 mm/s</td></tr>
+        <tr><td>推动过程中的最小压力</td><td class="num">1.5 N</td><td class="num">−0.2 N（离开桌面）</td></tr>
+        <tr><td>最大压力</td><td class="num">7.86 N</td><td class="num">8.29 N</td></tr>
+        <tr><td>x 方向最大偏差</td><td class="num">5.2 mm</td><td class="num">7.7 mm</td></tr>
+        <tr><td>规划一次的耗时（中位数）</td><td class="num">16.8 ms</td><td class="num">25.4 ms</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="plain">
+      <li>两份规格都有“起步时压力下跌、横向偏一下”的现象，这是压着开始滑动那一刻的固有过程。19 项的那份更明显。</li>
+      <li>硬约束越多，每次被排到后面的候选越多，可选的余地越小。15 条硬约束里有 13 条全程守住，2 条在起步的一秒内被短暂突破。硬约束是“优先满足”，不是绝对保证。</li>
+      <li>19 项时规划一次要 25 ms，超过了 20 ms 的规划周期。仿真里时间会等它，真机上不会，照搬这份规格会跟不上。</li>
+      <li>所以这个案例是为了展示模板的全貌。实际使用时应当只写任务需要的那几项，提示词里也是这样要求大模型的。</li>
+    </ul>
+  </section>
+
+  <footer>案例数据：results/full_template/gemini_run1（仿真，Gemini flash-lite，2026-10-03）；对比数据：results/full_template/oracle_check。脚本：demo_full_template.py。L3 在真机上尚未验证。</footer>
+</div>
+
+</body>
+</html>

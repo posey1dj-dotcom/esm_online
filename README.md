@@ -14,6 +14,20 @@
 | `tools/` | 打印标记、相机外参标定、色带颜色调参、监控阈值校准、日志回放、仿真等价性检查 |
 | `config.example.yaml` | 配置模板 |
 
+## 仓库里还有什么
+
+| 目录 | 内容 |
+|---|---|
+| `executor/franka_cost_layers/` | 写字执行器：参数化运动规格 + MPPI（`cost_layers/`），仿真入口 `sim_write.py`，真机闭环 `cost_layers/real.py`（MPPI 50 Hz → UDP → libfranka 关节位置桥接程序），写字 bench（`write_bench/`）和安全检查（`write_safety/`），字体与笔画数据（`data/`）。来自服务器 `write_sim/write_sim_pkg/franka_cost_layers`，没带 `.venv` 和缓存 |
+| `executor/rcs_assets/` | FR3 和 Franka Hand 的 MuJoCo 模型。运行前设 `export BRAINARY_RCS_ASSETS=<仓库路径>/executor/rcs_assets`，否则 `cost_layers/robot.py` 会去找原来的默认路径 |
+| `data/sim_normals/write/` | 仿真写字正常局（无风险，`ink_L0`），人/十/土/工 各 12 局：s0–s4 来自 `results/mon_bench/wv/write`（R39 校准和留出用），s5–s11 来自 `results/mon_bench/normals_r41/write`（R41 新种子）。每局有 `trace.json`、`episode.json`、`safety.json`、`sim/`、`snaps/` |
+| `data/sim_normals/online_logs/` | 上面 s0–s4 正常局经 R44 感知后转成的在线日志格式（`*.jsonl`），可直接给 `tools/calibrate_monitor.py --logs` 和 `tools/replay_log.py` 用 |
+
+注意：
+- `cost_layers/real.py` 依赖的关节位置桥接程序 `franka_joint_bridge`（C++，GELLO 遥操作用的那个）不在这个仓库里，服务器上也没找到，需要从机器人那台电脑上拿。
+- 真机版执行器量不到接触力，带 `tcp_force` 项的规格会被拒绝。
+- LLM 相关脚本只读环境变量或 `~/.config/...` 里的密钥，仓库里没有任何密钥。
+
 ## 依赖
 
 ROS2（Humble 或更新）、`cv_bridge`、ZED ROS2 wrapper、`realsense2_camera`、franka_ros2；Python：`numpy`、`pyyaml`、`opencv-contrib-python>=4.8`（需要新版 aruco 接口；apt 自带的 4.5 不够）。
