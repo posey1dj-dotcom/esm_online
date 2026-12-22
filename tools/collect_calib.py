@@ -1,7 +1,7 @@
 """Collect samples for the camera extrinsic calibration (ROS2). Press Enter to take a sample, q + Enter to finish.
   D405 (eye-in-hand):  board fixed on the table; move the robot to 15-25 poses that view the board from different angles.
   ZED  (eye-to-hand):  board rigidly attached to the gripper / flange; move the robot to 15-25 poses inside the ZED view.
-python tools/collect_calib.py --config config.yaml --camera d405|zed --square-mm 30 --marker-mm 22 --squares 7 5 --out samples_d405.npz
+python tools/collect_calib.py --config config.yaml --camera d405|zed|zedmini|zed2i|d435 --square-mm 30 --marker-mm 22 --squares 7 5 --out samples_d405.npz
 Each sample stores the EE pose (O_T_EE) and the board pose in the camera (ChArUco + PnP), with the PnP reprojection error."""
 import argparse, sys, threading, time
 from pathlib import Path
@@ -23,7 +23,9 @@ from make_board import board  # noqa: E402
 class Collector(Node):
     def __init__(self, cfg, cam):
         super().__init__("esm_calib_collect")
-        tp = cfg["topics"]; self.cfg = cfg; self.bridge = CvBridge(); self.latest = {}
+        c = (cfg.get("cameras") or {}).get(cam)              # three-camera config: topics and mount are listed per camera
+        tp = {**cfg["topics"], **({f"{cam}_rgb": c["rgb"], f"{cam}_info": c["info"]} if c else {})}
+        self.mount = c["mount"] if c else ("ee" if cam == "d405" else "base"); self.cfg = cfg; self.bridge = CvBridge(); self.latest = {}
         self.create_subscription(Image, tp[f"{cam}_rgb"], lambda m: self.latest.__setitem__("img", m), qos_profile_sensor_data)
         self.create_subscription(CameraInfo, tp[f"{cam}_info"], lambda m: self.latest.__setitem__("info", m), qos_profile_sensor_data)
         self.create_subscription(_msg_type(cfg["robot_state"]["type"]), tp["robot_state"], lambda m: self.latest.__setitem__("robot", m), qos_profile_sensor_data)
@@ -31,7 +33,7 @@ class Collector(Node):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", required=True); ap.add_argument("--camera", choices=["d405", "zed"], required=True)
+    ap.add_argument("--config", required=True); ap.add_argument("--camera", required=True, help="d405 | zed, or a camera name of a three-camera config (cameras: <name>)")
     ap.add_argument("--squares", type=int, nargs=2, default=[7, 5]); ap.add_argument("--square-mm", type=float, default=30)
     ap.add_argument("--marker-mm", type=float, default=22); ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -57,7 +59,7 @@ def main():
         R_ee, t_ee = _pose_from(_field(node.latest["robot"], cfg["robot_state"]["ee_pose_field"]))
         S["R_ee"].append(R_ee); S["t_ee"].append(t_ee); S["R_cb"].append(cv2.Rodrigues(rv)[0]); S["t_cb"].append(tv.ravel()); S["err_px"].append(err)
         print(f"sample {len(S['R_ee'])}: {len(ci)} corners, reprojection {err:.2f} px, board at {np.linalg.norm(tv):.3f} m")
-    np.savez(a.out, **{k: np.asarray(v) for k, v in S.items()}, camera=a.camera)
+    np.savez(a.out, **{k: np.asarray(v) for k, v in S.items()}, camera=a.camera, mount=node.mount)
     print("saved", a.out); rclpy.shutdown()
 
 

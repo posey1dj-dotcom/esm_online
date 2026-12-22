@@ -42,18 +42,18 @@ def spread(Ts):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--samples", required=True); ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    S = np.load(a.samples); cam = str(S["camera"])
+    S = np.load(a.samples); cam = str(S["camera"]); mount = str(S["mount"]) if "mount" in S.files else ("ee" if cam == "d405" else "base")
     R_ee, t_ee, R_cb, t_cb = S["R_ee"], S["t_ee"], S["R_cb"], S["t_cb"]
     print(f"{len(R_ee)} samples, PnP reprojection median {np.median(S['err_px']):.2f} px")
     E = [T(Re, te) for Re, te in zip(R_ee, t_ee)]; Cb = [T(Rc, tc) for Rc, tc in zip(R_cb, t_cb)]
     pairs = [(i, j) for i in range(len(E)) for j in range(i + 1, len(E))]
-    if cam == "d405":                                   # eye-in-hand: T_base_ee_i X T_cam_board_i = const  ->  A X = X B
+    if mount == "ee":                                   # eye-in-hand: T_base_ee_i X T_cam_board_i = const  ->  A X = X B
         As = [np.linalg.inv(E[j]) @ E[i] for i, j in pairs]; Bs = [Cb[j] @ np.linalg.inv(Cb[i]) for i, j in pairs]
-        X = solve_axxb(As, Bs); key = "T_ee_d405"
+        X = solve_axxb(As, Bs); key = f"T_ee_{cam}"
         chk = [E[i] @ X @ Cb[i] for i in range(len(E))]; what = "board in base"
     else:                                               # eye-to-hand: T_base_ee_i Z = Y T_cam_board_i  ->  A Y = Y B
         As = [E[j] @ np.linalg.inv(E[i]) for i, j in pairs]; Bs = [Cb[j] @ np.linalg.inv(Cb[i]) for i, j in pairs]
-        X = solve_axxb(As, Bs); key = "T_base_zed"
+        X = solve_axxb(As, Bs); key = f"T_base_{cam}"
         chk = [np.linalg.inv(E[i]) @ X @ Cb[i] for i in range(len(E))]; what = "board in EE"
     dmax, astd, amax = spread(chk)
     print(f"{key} =\n{np.round(X, 5)}\nconsistency ({what}): position spread max {dmax:.2f} mm, rotation std {astd:.3f} deg, max {amax:.3f} deg")

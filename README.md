@@ -2,6 +2,8 @@
 
 把仿真里的写字监控（R39 规则 + R44 感知）搬到真机上，在线运行，同时记日志，方便找瓶颈。
 
+**要搬到真机上，从 [DEPLOY.md](DEPLOY.md) 开始：装环境 → 填配置 → 标定 → 自检 → 空跑 → 只看不管 → 打开叫停。**
+
 ## 组成
 
 | 文件 | 作用 |
@@ -13,6 +15,91 @@
 | `esm_online/esm/` | 规则引擎（`src/esm` 的 monitor、obs、events 三个文件的副本） |
 | `tools/` | 打印标记、相机外参标定、色带颜色调参、监控阈值校准、日志回放、仿真等价性检查 |
 | `config.example.yaml` | 配置模板 |
+
+## 三相机 + 按单笔判断 + 抬笔补写（2026-12-22 新增，还没上过真机）
+
+原来的 `ros2_node.py`（ZED + D405 + 色带）没动。新的一套给腕部 D435 + ZED 2i + ZED Mini 用：
+
+| 文件 | 作用 |
+|---|---|
+| `esm_online/ros2_node3.py` | 三相机监控节点。报警照旧发 `/esm/alarm`，另外向执行器发请求 `/esm/action` |
+| `esm_online/three_cams.py` | 一局的处理流程，不依赖 ROS。哪台相机看什么写在配置里：ZED Mini 看纸和墨迹，ZED 2i 看笔；D435 离笔 5–7 cm，低于最近测距，只存图 |
+| `esm_online/strokes.py` | 单笔完成度：笔尖走过、相机也看得见的地方有没有墨；以及该怎么处理 |
+| `esm_online/markerless.py` | 不贴色带的笔位姿 |
+| `executor/franka_cost_layers/stroke_repair.py` | 执行器这一侧：抬笔保持、补写、接着写、等人 |
+| `esm_online/evidence.py` | 叫停时存证据：标注图、原图、之前几秒的视频、数值 |
+| `tools/preflight.py` | 上真机前自检：环境、两份配置、外参、相机话题、关节桥接。只读，不发动作 |
+| `config.three_cams.example.yaml` | 配置模板，标了 CHECK 的几项上真机前要核对 |
+| `tools/calibrate_strokes.py` | 用正常局标定墨迹的固定偏移，并报出会误停几局 |
+| `tools/fake_monitor.py`、`tools/sim_three_cams.py`、`tools/eval_strokes.py` | 不用真机的三种测试：闭环空跑、渲染图像、离线回放 |
+| `executor/franka_cost_layers/tools/send_action.py` | 机械臂等人时回答它：resume / repair / abort |
+
+处理流程：
+
+1. 一笔缺墨达到 10%（而且至少 3 mm 长）→ `pause`：抬笔 2 cm，保持不动。
+2. 笔离开后再看一遍。墨其实在 → `resume` 接着写；确实缺 → `repair`，只补缺的那几段（两头各多写 1.5 mm），补完再看。
+3. 下面几种不补，直接等人：补过一次还是没墨（换笔）、墨写在别处、纸动了、笔在手里动了、监控不回话。机械臂保持不动，最多等 `human_timeout_s`，之后放弃并抬起离开。
+4. 写完最后一笔也抬 2 cm 复查一遍，通过了才离开。
+
+一笔缺到 30% 记为这一笔失败（日志里的 `stroke_failed`），处理方式相同。`ask_vlm: true` 只是标出以后该交给大模型的情况，现在不调用任何大模型。
+
+监控和动作一起开始：`repair.require_monitor: true` 时，执行器收不到监控的心跳就不开写；监控节点只有在用到的相机都有新图时才发心跳。写到一半监控断了，机械臂会写完，但结果里“写完后监控复查过”记为否。
+
+### 两个演示：没墨水的笔、抓歪的笔
+
+两个都是：监控发现 → 机械臂停住不动 → 留下当时的画面。先按 [DEPLOY.md](DEPLOY.md) 做完第 1–6 步。
+
+监控配置 `config3.yaml`：`strokes.act: true`、`strokes.stop_only: true`（确认断墨就停，不补写）。执行器配置 `real_write.yaml`：`repair.enable: true`（`gate`、`require_monitor` 保持 true）。
+
+**演示 1，没墨水的笔**：换上没墨的笔，照常写。
+```bash
+python real_write.py --config real_write.yaml -- --text 十 --probe --soft-k 0 --k-nib 4000
+```
+一笔缺到 10% 时抬笔 2 cm，再看一眼，确认没墨就停在那里，程序返回 4。
+
+**演示 2，故意抓歪**：用有墨的笔，让机械臂自己抓歪 10°（0–12 可调）。
+```bash
+python real_write.py --config real_write.yaml --askew 10 -- --text 十 --probe --soft-k 0 --k-nib 4000
+```
+去抓笔时整只手绕两指连线多转 10°，夹住后再回到原来的姿态，笔在手里就歪了 10°，笔尖偏高（万一没拦住，笔尖是悬空，不会扎进纸）。监控在抬起、倾斜途中量角度，超过 `pen.max_tilt_deg`（5°）就停；倾斜到位、靠近纸之前执行器还会再问一次，没有得到“可以”就不落笔。不想改程序也可以在笔尾下面垫一块 1 cm 高的东西，效果一样。只能这样造歪：水平方向的歪会被平行夹爪夹正。
+
+`calibrate_strokes.py` 会顺带给出 `pen.tilt_ref_deg`（笔夹正时量出来是几度），填进配置再演示。
+
+**证据**在 `<log_dir>/<局名>_evidence/`：`alarm.jpg`（左边原图，右边标注）、`second_look.jpg`（抬笔后的确认，只有断墨有）、每台相机的原图、报警前 4 秒的 `before.mp4`、`evidence.json`。同时发到 `/esm/evidence`（路径和数值）和 `/esm/evidence/image/compressed`（标注图，可以用 rqt_image_view 看）。
+
+**笔的方向**：监控量的是笔相对手的角度，所以手和笔一起斜着 45° 写不影响。如果笔是在手指里就斜夹着 45°，把 `pen.nib_dir_in_ee` 改成 `[0.707, 0, 0.707]`；这种夹法下仿真里量角误差约 3°（垂直夹时约 0.5°），用前先录几局正常的看角度散布。
+
+### 上真机的顺序
+
+1. 按 `config.three_cams.example.yaml` 摆相机、改话题名。标定两台 ZED：`python tools/collect_calib.py --config config3.yaml --camera zedmini --out s1.npz`，再 `python tools/solve_calib.py --samples s1.npz --out extrinsics.yaml`；`zed2i` 同样做一遍。
+2. **只看不管**：`strokes.act: false`、`repair.enable: false`。写 8–12 局正常的，看 `/esm/status` 里 `paper_ok`、`pen_ok`、`strokes`、`ms_total` 是否正常。
+3. `python tools/calibrate_strokes.py logs/*.jsonl`，把打印的 `ink_dx_mm`、`ink_dy_mm` 填进配置。正常局里还有误停就先不要往下走。
+4. 仍然只看不管，用没墨的笔写几局，看日志里 `would request pause` 出现得对不对。
+5. 都对了再打开：`strokes.act: true`、`repair.enable: true`。第一次手放在急停上，`safety.max_speed_mps` 降到 0.03–0.05。
+
+```bash
+python -m esm_online.ros2_node3 --ros-args -p config:=config3.yaml            # 终端 1
+cd executor/franka_cost_layers && python real_write.py --config real_write.yaml -- --text 十 --probe --soft-k 0 --k-nib 4000   # 终端 2
+python tools/send_action.py repair                                            # 终端 3：换好笔以后
+```
+
+### 测到什么程度（全部是仿真，2026-12-22）
+
+| 测试 | 结果 |
+|---|---|
+| 闭环空跑：假机器人 + 假墨迹，14 局 | 4 局正常全写完、没有误停；6 局中途断墨或断续缺墨，5 局停下补齐（其中 1 局等人换笔后补齐），1 局缺得太少没有触发；1 局误报在复查后接着写；没换笔、写偏的 2 局停下等人；监控中途断掉的 1 局写完但标为“没复查” |
+| 渲染图像：ZED Mini + ZED 2i，1080p，带噪声和 0.1° / 1 mm 标定误差 | 正常 8 局 0 误停；断墨 12 局全部叫停，并给出正确的补写段；从断墨到叫停多数 0.7–1.8 s（跨笔时最长 3.3 s）；笔位置误差约 1.8 mm；每帧约 40 ms（2 核 CPU） |
+| 渲染图像再加深度误差：整体偏 ±1%，外加 0.5% 的起伏（ZED 手册给的量级是 1% 左右） | 6 局：正常 2 局 0 误停；断墨 4 局全部叫停，3 局给出正确补写段，1 局误判成写偏、停下等人；笔位置误差从 1.8 mm 升到 5–7 mm |
+| 离线回放：48 局 × 11 种情况 | 会失败的断墨局全部叫停；纸动 6 mm 以上 95/96 叫停并等人；标定偏差 1.5 mm 时正常局误停升到 16/48，所以一定要先做 `calibrate_strokes.py` |
+
+已知的不足：
+- 停下时通常已经缺了 6–17 mm，短笔画会超过 30%，靠补写救回来。笔尖周围 7 mm 看不见（`ink.nib_excl_mm`）是主要原因，真笔尖细的话可以调小。
+- 笔在手里动了约 8 mm、墨写到旁边时，只看墨迹约 1/3 会当成断墨去补写；所以另外用 ZED 2i 看笔有没有动，这一条还没用图像测过。
+- 相机看不见某一笔时（遮挡、标定错、`occlusion_m` 太小），抬笔后会报 `not_visible` 并等人，不会当成写好了。
+- 真机上力读数悬空时有约 ±1 N 的漂移（`cost_layers/real.py` 里的真机记录），而接触阈值默认 0.6 N，需要按压纸试验重新定。
+- ROS2 部分只用桩测过（`python -m pytest tests`），没有在真 ROS 环境里跑过。ZED 真实深度的伪影、反光和阴影都没有模拟。
+
+顺带修了一个原来就有的问题：`real_write.py` 运行到第 14 秒左右会整体卡住 0.2–0.3 s（Python 垃圾回收），超过 0.15 s 的安全检查，会随机以“状态包中断”或“关节参考跳变”中止。现在手臂跟随期间关掉垃圾回收，不再卡住。
 
 ## 仓库里还有什么
 

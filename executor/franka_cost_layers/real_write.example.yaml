@@ -57,6 +57,18 @@ esm:                           # 发给在线监控(esm_online/ros2_node.py)
   ns: /esm
   state_hz: 50                 # /esm/robot_state 的频率
 
+repair:                        # 写字途中的暂停 / 补写(stroke_repair.py;判断在 esm_online/ros2_node3.py,那边要 strokes.act: true)
+  enable: false                # false = 和原来一样,报警只记录,不会停
+  require_monitor: true        # 开写前等监控的心跳,等不到就不开写(监控和动作要么一起开始,要么都不开始)
+  monitor_wait_s: 10.0
+  gate: true                   # 倾斜到书写姿态后、靠近纸之前,停一下问监控「笔抓得正不正」,回 go 才落笔
+  gate_timeout_s: 8.0
+  lift_m: 0.02                 # 暂停时沿纸面法向抬这么高再保持
+  lift_speed_mps: 0.05
+  verdict_timeout_s: 8.0       # 抬笔后监控这么久不回话,就按「等人」处理
+  human_timeout_s: 300.0       # 等人最多等这么久,之后放弃这个字、抬起离开
+  max_pauses: 6                # 一个字里暂停超过这么多次就等人
+
 fake:                          # --fake:tools/fake_joint_bridge.py
   port: 5015
   state_port: 5016

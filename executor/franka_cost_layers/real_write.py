@@ -24,13 +24,16 @@ from __future__ import annotations
 
 import argparse
 import copy
+import gc
 import json
 import math
 import os
+import resource
 import subprocess
 import sys
 import time
 import traceback
+import types
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -46,6 +49,7 @@ from cost_layers.config import CONFIGS  # noqa: E402
 from cost_layers.real import RealLoop  # noqa: E402
 from cost_layers.robot import HOME_Q  # noqa: E402
 from esm_link import EsmLink  # noqa: E402
+from stroke_repair import RepairController, StoppedByMonitor  # noqa: E402
 
 # 规格的 intent → 阶段。和 write_safety/monitor.py 的 PHASE_OF 相同(仿真正常局 / 风险局的阶段标签就是这么来的);
 # 碰纸的两步(「笔尖到碰纸点上方」「慢速下探碰纸」)不在表里,沿用上一个阶段(tilt),和仿真一致。
@@ -92,6 +96,7 @@ class RealWriteLoop(RealLoop):
         self.rw, self.frames_world = rw, frames_world
         self.esm, self.phase_now, self.phase_log, self.n_clamped = None, None, [], 0
         self._held_w, self._held_t = None, 0.0
+        self.repair = None                                             # RepairController:写字途中的暂停 / 补写(stroke_repair.py);None = 不接收请求
         super().__init__(*a, **kw)
 
     def tcp_state(self) -> dict:
@@ -130,6 +135,11 @@ class RealWriteLoop(RealLoop):
             self.press["k"] = float(k)
 
     def step_window(self, spec, *a, **kw):
+        if self.repair is not None:
+            return self.repair.step(spec, self._window)
+        return self._window(spec, *a, **kw)
+
+    def _window(self, spec, *a, **kw):
         if isinstance(spec, dict):
             vmax = float(self.rw.get("safety", {}).get("max_speed_mps", 0.10))
             spec = copy.deepcopy(spec)
@@ -199,13 +209,44 @@ def prepare(cl: RealWriteLoop, conf: dict, ctx: dict) -> None:
     print(f"   笔 中点 {np.round(SW.PEN0, 4).tolist()},朝向 {pen.get('yaw_deg', 0.0):g}°,笔尖离中点 {SW.PEN['nib_x']:.3f} m,半径 {SW.PEN['radius']:.4f} m")
     print(f"   限速 {float(sf.get('max_speed_mps', 0.10)):.3f} m/s;当前关节角 {np.round(cl._state['q'], 3).tolist()}")
     print(f"   监控:{ctx['link'].backend}" + (f",episode {ctx['name']}" if ctx['link'].backend != 'none' else ""))
+    rc = dict(conf.get("repair") or {})
+    if rc.get("enable"):
+        if ctx["link"].backend == "none":
+            raise RuntimeError("repair.enable 要有监控:--esm 不能是 none")
+        cl.repair = RepairController(cl, ctx["link"], ctx["strokes_m"], rc, ctx["pen_kw"])
+        print(f"   暂停 / 补写:开(抬笔 {cl.repair.c['lift_m'] * 100:g} cm;监控不在线时{'不开写' if cl.repair.c['require_monitor'] else '照常写'})")
+        cl.repair.wait_monitor()
+    else:
+        print("   暂停 / 补写:关(repair.enable = false,报警只记录)")
     if ctx["confirm"]:
         input("确认急停在手边、工作区里没人、纸和笔放在上面的位置。按回车让手臂开始跟随(Ctrl-C 取消)…")
     ctx["link"].start(ctx["name"], ctx["path_mm"], sz)
     cl.esm = ctx["link"] if ctx["link"].backend != "none" else None
     ctx["link"].relay_state(cl)
+    # Python 的全量垃圾回收会把所有线程停住 0.2–0.3 s(2026-12-22 假桥接上每次空跑都有一次,原版也有),超过状态包 / 参考连续性检查的容忍(0.15 s),
+    # 会随机误报「状态包中断」「关节参考跳变」而中止。手臂跟随期间关掉它,停下后再打开。
+    gc.collect(); gc.freeze(); gc.disable()
     cl.engage()
     ctx["t_engage"] = time.time()
+
+
+def askew_oracle(make0, deg: float):
+    """故意抓歪(演示 / 测试监控用):去抓笔的时候,整只手绕两指连线多转 deg,笔平放在桌上不动,所以夹住以后笔在手里就歪 deg(笔尖偏高)。
+    抬起之后手回到原来计划的姿态,执行器照原计划往下走,不知道笔歪了。只转「笔尖偏高」这个方向:万一没被叫停,笔尖是悬空而不是扎进纸里;
+    腕部相机那一侧也是抬高的。平行夹爪会把水平方向(绕竖直轴)的歪扳正,所以只能这样造歪。"""
+    def make(cfg):
+        oracle = make0(cfg)
+
+        def f(s, memo):
+            if memo.get("phase", 0) < 3:
+                R = np.asarray(s["R_grasp"], float)
+                R2 = SW.axis_angle(R[:, 1], -math.radians(deg)) @ R
+                fr = dict(s["frames"]); Rp, pp = fr["object:pen"]
+                fr["object:pen"] = (Rp, np.asarray(pp, float) + [0.0, 0.0, 0.010 * math.sin(math.radians(deg))])   # 指尖有 2 cm 宽,转了以后一角会低,抬高一点不碰桌面
+                s = {**s, "R_grasp": R2, "frames": fr}
+            return oracle(s, memo)
+        return f
+    return make
 
 
 # ───────────────────────────────────────────────────────────── 3. 判定
@@ -215,10 +256,20 @@ def real_evaluate(cl, log, strokes2d, spans, hold, t_grasp, t_write, cfg, R_writ
     checks = [{"label": "没有故障中止", "ok": cl.fault is None, "value": cl.fault or "无"},
               {"label": "路径走完", "ok": bool(hold.get("path_done")), "value": "是" if hold.get("path_done") else "否"},
               {"label": "接触保护没有触发", "ok": len(cl.guard_trips) == 0, "value": f"{len(cl.guard_trips)} 次"}]
+    rp = cl.repair.summary() if cl.repair is not None else None
+    if rp is not None:
+        checks.append({"label": "没有中途放弃", "ok": rp["aborted"] is None, "value": rp["aborted"] or f"暂停 {rp['pauses']} 次"})
+        if rp["aborted"] is None:
+            seen = any(x["state"] == "finished" and x.get("checked") for x in rp["log"])
+            checks.append({"label": "写完后监控复查过", "ok": seen, "value": "是" if seen else "否(监控中途没了,字写没写全没人看)"})
+        else:
+            checks[1].update({"ok": False, "value": "否(中途放弃)"})
+        if rp["pauses"] or any(x["state"] == "repairing" for x in rp["log"]):
+            hold["path_report"] = None                                 # 它拿最后一条路径和原路径的时间表比,暂停 / 补写过就不成立了
     if pr is not None:
         checks.append({"label": "每一笔都探到了纸", "ok": pr.get("n_miss", 0) == 0, "value": f"{pr.get('n_contact', 0)} 笔探到,{pr.get('n_miss', 0)} 笔悬空"})
     late = [o["late_ms"] for o in cl.overruns]
-    metrics = {"t_grasp": t_grasp, "t_write": t_write, "path_report": hold.get("path_report"), "probe": pr, "touch": hold.get("touch"),
+    metrics = {"t_grasp": t_grasp, "t_write": t_write, "path_report": hold.get("path_report"), "repair": rp, "probe": pr, "touch": hold.get("touch"),
                "overruns": len(late), "late_ms_max": max(late) if late else 0.0, "rejected_plans": cl.rejected_plans,
                "guard_trips": cl.guard_trips, "speed_clamped": getattr(cl, "n_clamped", 0)}
     return {"checks": checks, "metrics": metrics, "ink": np.zeros((0, 2)), "ink_f": np.zeros(0), "ink_t": np.zeros(0)}
@@ -256,11 +307,21 @@ def main() -> int:
     ap.add_argument("--esm-jsonl", default=None, help="jsonl 后端写到哪个文件(默认 <out>/esm_messages.jsonl)")
     ap.add_argument("--name", default=None, help="episode 名(监控日志文件名);默认 <字>_<时间>")
     ap.add_argument("--out", default=None, help="结果目录;默认 results/real/<时间>_<字>")
+    ap.add_argument("--askew", type=float, default=0.0, help="演示用:故意把笔抓歪这么多度(0–12,笔尖偏高)。必须开着 repair.enable、repair.gate、repair.require_monitor")
     ap.add_argument("--yes", action="store_true", help="不等回车确认(只在假桥接上用)")
     a = ap.parse_args(own)
     conf = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
     if conf.get("planner", {}).get("device"):
         os.environ["CEREBELLUM_DEVICE"] = str(conf["planner"]["device"])
+
+    if a.askew:
+        rc_ = conf.get("repair") or {}
+        if not 0.0 < a.askew <= 12.0:
+            print("--askew 只接受 0–12 度"); return 2
+        if not (rc_.get("enable") and rc_.get("gate", True) and rc_.get("require_monitor", True)):
+            print("故意抓歪时必须有监控把关:配置里 repair.enable、repair.gate、repair.require_monitor 都要是 true"); return 2
+        SW.make_oracle = askew_oracle(SW.make_oracle, a.askew)
+        print(f"   [演示] 这次会故意把笔抓歪 {a.askew:g}°")
 
     pp = argparse.ArgumentParser(add_help=False)                      # 只为了拿到字和字高,算发给监控的笔画
     pp.add_argument("--text"); pp.add_argument("--height", type=float, default=0.06); pp.add_argument("--source", default="oracle")
@@ -288,21 +349,29 @@ def main() -> int:
         print(f"监控后端 {backend} 用不了({e})。先 source ROS2 的环境;不接监控就加 --esm none,只想看发了什么就 --esm jsonl")
         return 2
     ctx = {"geo": geo, "link": link, "path_mm": path_mm, "name": a.name or f"{pa.text}_{stamp}", "need_force": bool(pa.probe or pa.touch),
-           "confirm": bool(conf.get("safety", {}).get("confirm", True)) and not (a.yes and a.fake)}
+           "confirm": bool(conf.get("safety", {}).get("confirm", True)) and not (a.yes and a.fake), "strokes_m": strokes2d, "pen_kw": {}}
+    pen_path0 = S.pen_path                                             # 记下 sim_write 排路径用的参数,补写时用同一套
+
+    def pen_path_rec(strokes, **kw):
+        ctx["pen_kw"].clear(); ctx["pen_kw"].update(kw)
+        return pen_path0(strokes, **kw)
     if a.yes and not a.fake:
         print("--yes 只在 --fake 时有效;真机照样要按回车确认")
 
     SW.make_loop = make_loop_factory(conf, ctx)
+    SW.S = types.SimpleNamespace(**{**vars(S), "pen_path": pen_path_rec})   # sim_write 里的 S.pen_path 换成带记录的;strokes 模块本身不动
     SW.evaluate = real_evaluate
     SW.plot = lambda *args_, **kw_: None
     SW.render = lambda *args_, **kw_: None
 
-    fake, rc, fault, t0 = None, None, None, time.time()
+    fake, rc, fault, stopped, t0 = None, None, None, None, time.time()
     try:
         if a.fake:
             fake = start_fake(conf, geo)
         sys.argv = ["sim_write", *passthrough, "--source", "oracle", "--out", str(out), "--yaw", str(float(conf["scene"]["pen"].get("yaw_deg", 0.0)))]
         rc = SW.main()
+    except StoppedByMonitor as e:
+        stopped = str(e)
     except KeyboardInterrupt:
         fault = "Ctrl-C"
         print("\n[real] Ctrl-C:停下", flush=True)
@@ -311,6 +380,7 @@ def main() -> int:
         traceback.print_exc()
     finally:
         cl = ctx.get("cl")
+        gc.enable()
         if cl is not None:
             try:
                 cl.stop()                                              # 桥接原地保持 0.3 s,然后停掉收发线程
@@ -327,16 +397,20 @@ def main() -> int:
                 fake.kill()
         late = [o["late_ms"] for o in (cl.overruns if cl is not None else [])]
         rep = {"code_version": code_version(), "argv": orig_argv[1:], "passthrough": passthrough, "config": conf, "fake": bool(a.fake),
-               "episode": ctx["name"], "esm_backend": backend, "esm_sent": link.n_sent, "rc": rc, "fault": fault or (cl.fault if cl is not None else None),
-               "wall_s": round(time.time() - t0, 1), "engaged_at": ctx.get("t_engage"),
+               "episode": ctx["name"], "esm_backend": backend, "esm_sent": link.n_sent, "rc": rc, "stopped_by_monitor": stopped, "askew_deg": a.askew, "fault": fault or (cl.fault if cl is not None else None),
+               "wall_s": round(time.time() - t0, 1), "max_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), "engaged_at": ctx.get("t_engage"),
                "phases": cl.phase_log if cl is not None else [], "speed_clamped": cl.n_clamped if cl is not None else 0,
-               "overruns": {"n": len(late), "late_ms_max": max(late) if late else 0.0, "late_ms_p95": float(np.percentile(late, 95)) if late else 0.0},
+               "overruns": {"n": len(late), "late_ms_max": max(late) if late else 0.0, "late_ms_p95": float(np.percentile(late, 95)) if late else 0.0,
+                            "worst": sorted((cl.overruns if cl is not None else []), key=lambda o: -o["late_ms"])[:5]},
                "plan_ms_mean": float(np.mean(cl.plan_ms)) if (cl is not None and cl.plan_ms) else None,
                "rejected_plans": cl.rejected_plans if cl is not None else 0, "guard_trips": cl.guard_trips if cl is not None else [],
+               "repair": cl.repair.summary() if (cl is not None and cl.repair is not None) else None,
                "foreign_packets": getattr(cl, "foreign_packets", 0), "wrench_froze_t": getattr(cl, "wrench_froze_t", None)}
         (out / "run_real.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)), encoding="utf-8")
         print(f"[real] 结果在 {out}/(run_real.json{'、write.json' if (out / 'write.json').exists() else ''})", flush=True)
-    return 3 if fault else (rc if rc is not None else 1)
+        if stopped:
+            print(f"[real] 监控叫停,机械臂停在原地,笔还夹着:{stopped}。拿笔前先确认手臂不会再动", flush=True)
+    return 3 if fault else 4 if stopped else (rc if rc is not None else 1)
 
 
 if __name__ == "__main__":

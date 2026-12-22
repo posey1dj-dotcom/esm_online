@@ -1,0 +1,88 @@
+# esm_online config for the three-camera set-up: wrist D435 + ZED 2i (2.1 mm) + ZED Mini. Copy to config3.yaml and edit; used by
+# esm_online/ros2_node3.py. Units: m, mm where named, N, s. Lines marked CHECK must be checked on the real robot before the first run.
+rate_hz: 10.0
+max_age_s: 0.2               # skip a frame if any needed input is older than this
+log_dir: /home/USER/esm_logs
+save_images_every: 10        # one jpg per camera every N frames (0 = off)
+
+cameras:                     # roles: paper (tags, needs all 4 tags in view), ink (sees the strokes), pen (sees the pen from the side, depth)
+  zedmini:                   # best place found in simulation: 0.45 m beyond the paper, opposite the robot, 30 deg above the table, aimed at the
+                             # paper centre = (0.91, -0.06, 0.225 m above the paper) in the robot base frame for a paper centred at (0.52, -0.06)
+    mount: base              # base = fixed in the room; ee = on the hand
+    roles: [paper, ink]
+    occlusion_m: 0.012       # paper counts as hidden where the depth is this much nearer than the paper plane (hand, pen). CHECK: about 2.5 x the real depth error
+    depth_scale: 1.0         # ZED wrapper: 32FC1 metres
+    rgb: /zedmini/zed_node/left/image_rect_color             # CHECK all topic names with `ros2 topic list`
+    depth: /zedmini/zed_node/depth/depth_registered
+    info: /zedmini/zed_node/left/camera_info
+  zed2i:                     # best place found in simulation: 0.6 m to the robot's left (+y) of the paper centre, 15 deg above the table
+                             # = (0.52, 0.52, 0.155 m above the paper)
+    mount: base
+    roles: [pen]
+    depth_scale: 1.0
+    rgb: /zed2i/zed_node/left/image_rect_color
+    depth: /zed2i/zed_node/depth/depth_registered
+    info: /zed2i/zed_node/left/camera_info
+  d435:                      # no role: at 5-7 cm from the pen it is below its minimum range (~15 cm at 640x480). Images are saved with the others
+    mount: ee
+    roles: []
+    depth_scale: 0.001       # realsense: 16UC1 millimetres, aligned to colour (align_depth.enable:=true)
+    rgb: /d435/d435/color/image_raw
+    depth: /d435/d435/aligned_depth_to_color/image_raw
+    info: /d435/d435/color/camera_info
+
+topics:
+  robot_state: /esm/robot_state      # relayed by executor/franka_cost_layers/real_write.py (the joint bridge holds the FCI)
+robot_state:
+  type: std_msgs/msg/String
+  ee_pose_field: T_ee
+  force_field: F_ext
+gripper: {source: robot_state, width_field: width}
+tcp_in_ee_m: [0.0, 0.0, 0.0]
+
+extrinsics: /home/USER/esm_calib/extrinsics.yaml    # T_base_zedmini, T_base_zed2i (tools/collect_calib.py --camera <name>, tools/solve_calib.py)
+
+paper:
+  surface_z: 0.0             # the executor's start message overrides it
+  half_x_mm: 105.0
+  half_y_mm: 74.0
+  tags_mm:                   # written by tools/make_tags.py
+    0: [[-99.0, 68.0], [-83.0, 68.0], [-83.0, 52.0], [-99.0, 52.0]]
+    1: [[83.0, 68.0], [99.0, 68.0], [99.0, 52.0], [83.0, 52.0]]
+    2: [[83.0, -52.0], [99.0, -52.0], [99.0, -68.0], [83.0, -68.0]]
+    3: [[-99.0, -52.0], [-83.0, -52.0], [-83.0, -68.0], [-99.0, -68.0]]
+
+pen:                         # no tape needed. CHECK: measure these on the pen you use
+  radius_m: 0.008            # barrel radius; the barrel must be a plain cylinder between back_m and front_m
+  nib_x_m: 0.065             # nib along the axis from the pen origin (the point between the fingers); same number as scene.pen.nib_x in real_write.yaml
+  back_m: -0.067             # barrel's back end
+  front_m: 0.043             # where the barrel narrows
+  grasp_in_ee_m: [0.0, 0.0, 0.0045]   # pen origin in the TCP frame when it is held as planned
+  nib_dir_in_ee: [1.0, 0.0, 0.0]      # planned nib direction in the TCP frame (x forward, y finger line, z towards the fingertips).
+                             # [1, 0, 0] = pen square to the fingers; it stays so when hand and pen are slanted together for writing.
+                             # Pen slanted 45 deg INSIDE the fingers: [0.707, 0, 0.707]
+  max_tilt_deg: 5.0          # pen held more askew than this = stop before the first stroke
+  tilt_ref_deg: 0.0          # what straight pens measure (median pen_tilt_deg of the normal episodes)
+
+contact: {sign: 1.0, enter_N: 0.6, exit_N: 0.35}      # CHECK the sign with a press test (+1 = pressing increases force z)
+
+ink:
+  nib_excl_mm: 7.0           # paper this close to the nib is not judged. CHECK: a thin real nib may allow 4-5, which makes every pause ~0.2 s earlier
+  contrast: 0.45             # a pixel is ink if it is this much darker than the paper around it
+
+strokes:                     # per-stroke completion (esm_online/strokes.py, all parameters are listed there)
+  act: false                 # false = watch and log only (first runs, calibration episodes); true = send pause / repair requests
+  stop_only: false           # true = confirmed missing ink ends the run with the evidence; false = rewrite it
+  warn: 0.10                 # missing part of one stroke that pauses the arm
+  fail: 0.30                 # missing part of one stroke that counts as a failed stroke
+  ink_dx_mm: 0.0             # from tools/calibrate_strokes.py on normal episodes
+  ink_dy_mm: 0.0
+
+evidence:                    # <log_dir>/<episode>_evidence/: marked pictures, raw pictures, the seconds before, numbers
+  enable: true
+  seconds: 4.0
+
+monitor:                     # the ESM rules of R39, information only
+  frozen:                    # empty = off; after calibration: /home/USER/esm_calib/frozen_write_十.json
+  c: 1.25
+  lag: 1
